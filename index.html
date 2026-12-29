@@ -40,11 +40,812 @@
 
 #toolbar {
     position: fixed;
-    top: 15px;
-    left: 10px;
-    right: 10px;
-
+    top: auto;
+    right: 12px;
+    bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
     z-index: 2000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+#plantSearch {
+    --plant-counter-height: 25px;
+    --plant-search-bottom: calc(48px + var(--plant-counter-height));
+    position: fixed;
+    top: 0;
+    left: 50%;
+    z-index: 2000;
+    width: min(320px, 100vw);
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 6px 0 0;
+    background: #fff;
+}
+
+#sortPage {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    overflow: auto;
+    background: #fff;
+    transform: translateX(100%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 340ms cubic-bezier(0.22, 0.61, 0.36, 1),
+        visibility 0s linear 340ms;
+    overscroll-behavior-x: contain;
+    touch-action: pan-y;
+}
+
+body.sort-page-active #sortPage {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition: transform 340ms cubic-bezier(0.22, 0.61, 0.36, 1), visibility 0s;
+}
+
+#sortPageHeader {
+    display: flex;
+    min-height: calc(56px + env(safe-area-inset-top, 0px));
+    align-items: flex-end;
+    padding: env(safe-area-inset-top, 0px) 12px 4px;
+    background: #fff;
+}
+
+#sortPageBackButton {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #333;
+    font-size: 16px;
+    font-weight: 600;
+    touch-action: manipulation;
+}
+
+#sortPageBackButton svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 auto;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#sortPageBackButton:focus-visible {
+    outline: 2px solid #777;
+    outline-offset: 2px;
+}
+
+#map-container,
+#plantSearch,
+#toolbar,
+#qrShareButton,
+#appCredit {
+    transition: transform 340ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+body.sort-page-active #map-container,
+body.sort-page-active #toolbar,
+body.sort-page-active #qrShareButton {
+    transform: translateX(-100vw);
+}
+
+body.sort-page-active #plantSearch {
+    transform: translateX(calc(-50% - 100vw));
+}
+
+body.sort-page-active #appCredit {
+    transform: translateX(calc(-50% - 100vw));
+}
+
+#searchInput {
+    display: block;
+    width: 100%;
+    height: 36px;
+    min-height: 36px;
+    margin: 0;
+    padding: 4px 52px;
+    border: 1px solid #d8d8d8;
+    border-radius: 999px;
+    outline: none;
+    background: #f5f5f5;
+    font-size: 16px;
+    text-align: center;
+    box-shadow: none;
+}
+
+#searchSortButton {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    display: flex;
+    width: 44px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #666;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+/* Indicateur visuel du cadenas en mode administrateur. */
+#adminAccessControls.is-admin-mode #logoutButton svg > rect,
+#adminAccessControls.is-admin-mode #logoutButton svg > path:first-of-type {
+    fill: #eaff00;
+}
+
+#searchSortButton svg,
+#adminAccessControls svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 auto;
+    stroke-width: 2.5px;
+}
+
+#searchSortButton:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+}
+
+#searchTopRow {
+    display: flex;
+    width: 100%;
+    height: 40px;
+    align-items: center;
+    gap: 0;
+    margin: 0 0 2px;
+    padding: 0 2px 0 8px;
+}
+
+#searchInputFrame {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 36px;
+}
+
+#adminAccessControls {
+    position: relative;
+    display: flex;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+}
+
+#adminAccessControls button {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #555;
+    font-size: 0;
+    line-height: 0;
+    text-align: center;
+    float: none !important;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+#adminAccessControls svg {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+}
+
+#plantMapCounters {
+    display: flex;
+    width: 100%;
+    height: var(--plant-counter-height);
+    min-height: var(--plant-counter-height);
+    margin: 0;
+    border: 0;
+    background: #fff;
+    color: rgba(0, 0, 0, 0.56);
+    font-size: 12px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+#plantMapCounters span {
+    display: flex;
+    flex: 1 1 50%;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 0;
+    padding: 0 7px 0 2px;
+    text-align: right;
+}
+
+#plantMapCounters span + span {
+    position: relative;
+    border-left: 0;
+    justify-content: flex-start;
+    padding: 0 2px 0 7px;
+    text-align: left;
+}
+
+#plantMapCounters span + span::before {
+    position: absolute;
+    top: 50%;
+    left: -2px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.48);
+    content: "";
+    transform: translateY(-50%);
+}
+
+#searchResults {
+    margin-top: 0;
+    max-height: min(360px, calc(100vh - var(--plant-search-bottom)));
+    overflow-y: auto;
+    padding: 0 0 12px;
+    background: #fff;
+    overscroll-behavior-y: contain;
+    scroll-padding-bottom: 12px;
+    scrollbar-color: #999 #eee;
+    scrollbar-gutter: stable;
+    scrollbar-width: auto;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+}
+
+#searchResults:empty {
+    display: none;
+}
+
+#searchResults::-webkit-scrollbar {
+    width: 12px;
+}
+
+#searchResults::-webkit-scrollbar-track {
+    background: #eee;
+}
+
+#searchResults::-webkit-scrollbar-thumb {
+    min-height: 44px;
+    border: 2px solid #eee;
+    border-radius: 8px;
+    background: #999;
+}
+
+#searchResults .plant-search-result {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 0;
+    padding: 5px 8px;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+#searchResults .plant-search-result-heading,
+#searchResults .plant-search-result-details {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+}
+
+#searchResults .plant-search-result-latin {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+    font-style: italic;
+}
+
+#searchResults .plant-search-result-star {
+    flex: 0 0 auto;
+    color: #111;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+#searchResults .plant-search-result-french {
+    min-width: 0;
+    color: #777;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+#searchResults .plant-search-result-count {
+    flex: 0 0 auto;
+    color: #777;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+#gameModeButton {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 56px;
+    min-height: 44px;
+    padding: 7px 10px;
+    border: 1px solid rgba(80, 80, 80, 0.45);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #333;
+    font-size: 14px;
+    line-height: 1.2;
+    touch-action: manipulation;
+}
+
+#gameModeButton:disabled {
+    opacity: 0.75;
+    cursor: default;
+}
+
+#latinNamesToggleButton {
+    display: none;
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 81px;
+    bottom: auto;
+    z-index: 2000;
+    width: min(280px, calc(100vw - 24px));
+    margin: 0;
+    padding: 5px 8px;
+    border: 1px solid #aaa;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #444;
+    font-size: 12px;
+    line-height: 1.25;
+    text-align: center;
+    touch-action: manipulation;
+}
+
+body.sort-page-active #latinNamesToggleButton { visibility: hidden; }
+
+#latinNamesToggleButton.is-active {
+    border-color: #666;
+    background: #f2f2f2;
+}
+
+#latinNameOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+#latinNameOverlay .latin-name-label {
+    fill: #222;
+    stroke: rgba(255, 255, 255, 0.96);
+    stroke-width: 2.2px;
+    stroke-linejoin: round;
+    paint-order: stroke fill;
+    font-family: Arial, sans-serif;
+    font-weight: 600;
+}
+
+#nomenclatureGamePanel {
+    display: none;
+    position: fixed;
+    right: 12px;
+    bottom: 54px;
+    z-index: 7000;
+    box-sizing: border-box;
+    width: min(390px, calc(100vw - 24px));
+    max-height: min(70vh, 620px);
+    overflow-y: auto;
+    padding: 12px;
+    border: 1px solid #888;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.24);
+    color: #222;
+}
+
+#nomenclatureGamePanel h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    text-align: center;
+}
+
+#nomenclatureGameQuestionHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin: 3px 0 5px;
+}
+
+#nomenclatureGameInstruction {
+    flex: 1 1 140px;
+    min-width: 0;
+    margin: 0;
+    color: #222;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: left;
+}
+
+#nomenclatureGameProgress {
+    flex: 0 0 auto;
+    margin: 0;
+    color: #666;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+#nomenclatureGameActionRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+#nomenclatureGameActionButtons {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-end;
+}
+
+#nomenclatureGameChoices {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin-top: 4px;
+}
+
+#nomenclatureGameChoices .game-choice-row {
+    display: flex;
+    width: 100%;
+    min-height: 42px;
+    align-items: center;
+    gap: 9px;
+    padding: 3px 3px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #222;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.2;
+    touch-action: manipulation;
+}
+
+.game-choice-radio {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #777;
+    border-radius: 50%;
+}
+
+.game-choice-radio::after {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #555;
+    content: "";
+    transform: scale(0);
+}
+
+.game-choice-row.game-choice-selected .game-choice-radio::after {
+    transform: scale(1);
+}
+
+.game-choice-copy {
+    display: block;
+    min-width: 0;
+}
+
+.game-choice-latin,
+.game-choice-french {
+    display: block;
+}
+
+.game-choice-latin {
+    font-weight: 700;
+}
+
+.game-choice-french {
+    margin-top: 2px;
+    font-size: 0.92em;
+}
+
+#nomenclatureGameChoices .game-choice-row:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+#nomenclatureGameChoices .game-choice-row.game-choice-correct {
+    color: #247145;
+}
+
+#nomenclatureGameChoices .game-choice-row.game-choice-correct .game-choice-radio {
+    border-color: #2e8b57;
+}
+
+#nomenclatureGameChoices .game-choice-row.game-choice-correct .game-choice-radio::after {
+    background: #2e8b57;
+    transform: scale(1);
+}
+
+#nomenclatureGameChoices .game-choice-row.game-choice-wrong {
+    color: #b02e26;
+}
+
+#nomenclatureGameChoices .game-choice-row.game-choice-wrong .game-choice-radio {
+    border-color: #c0392b;
+}
+
+#nomenclatureGameChoices .game-choice-row.game-choice-wrong .game-choice-radio::after {
+    background: #c0392b;
+    transform: scale(1);
+}
+
+#nomenclatureGameValidate,
+#nomenclatureGameNext {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    margin: 0;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.game-primary-action {
+    min-height: 40px;
+    padding: 7px 9px;
+    border: 1px solid #888;
+    border-radius: 6px;
+    background: #fff;
+    color: #222;
+    font-size: 13px;
+    touch-action: manipulation;
+}
+
+#nomenclatureGameResultBubble {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 10000;
+    max-width: calc(100vw - 32px);
+    padding: 10px 16px;
+    border: 1px solid #777;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.98);
+    color: #222;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+#nomenclatureGameResultBubble[hidden] {
+    display: none;
+}
+
+.game-primary-action:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+#gameHeaderControls {
+    display: none;
+}
+
+body.nomenclature-game-active #gameHeaderControls { display: none; }
+
+#nomenclatureGameQuit {
+    position: static;
+    min-height: 40px;
+    margin: 0 0 0 auto;
+    padding: 7px 9px;
+    border: 1px solid #b77;
+    border-radius: 6px;
+    background: #fff;
+    color: #8a2626;
+    font-size: 14px;
+    touch-action: manipulation;
+}
+
+#nomenclatureGameChoices[hidden],
+#nomenclatureGameValidate[hidden],
+#nomenclatureGameNext[hidden],
+#nomenclatureGameQuit[hidden] {
+    display: none;
+}
+
+
+.game-target-feedback-bubble {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    width: max-content;
+    max-width: 220px;
+    padding: 7px 10px;
+    border: 1px solid #888;
+    border-radius: 8px;
+    background: #fff;
+    color: #222;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+body.nomenclature-game-active #plantSearch,
+body.nomenclature-game-active #plantInfo,
+body.nomenclature-game-active #speciesNavigation,
+body.nomenclature-game-active #plantNotLocatedInfo,
+body.nomenclature-game-active #terrainForm,
+body.nomenclature-game-active #terrainAdminForm,
+body.nomenclature-game-active #plantNameProposalDialog,
+body.nomenclature-game-active #deletePlantConfirmation,
+body.nomenclature-game-active #mobileDeletionSelectionPanel,
+body.nomenclature-game-active #proposalSentMessage,
+body.nomenclature-game-active #appConfirmModal,
+body.nomenclature-game-active #loginModal,
+body.nomenclature-game-active #pwaInstallPrompt,
+body.nomenclature-game-active #qrOverlay {
+    display: none !important;
+}
+
+body.nomenclature-game-active #toolbar #proposalMenuContainer,
+body.nomenclature-game-active #toolbar #adminAccessControls,
+body.nomenclature-game-active #qrShareButton {
+    display: none !important;
+}
+
+body.nomenclature-game-active #toolbar {
+    z-index: 7001;
+}
+
+body.nomenclature-game-active #markers .marker {
+    pointer-events: none !important;
+}
+
+body.nomenclature-game-active #markers .marker.game-target-active {
+    background: rgba(125, 75, 190, 0.72) !important;
+    border: 2px dashed #4b2478 !important;
+    box-shadow: 0 0 0 3px rgba(125, 75, 190, 0.25) !important;
+}
+
+body.nomenclature-game-active #markers .marker[data-proposal-review-state="pending"]:not(.game-target-active) {
+    background: rgba(76, 175, 80, 0.55) !important;
+}
+
+body.nomenclature-game-active #markers .marker[data-proposal-review-state="pending"] {
+    color: #222 !important;
+    font-size: 14px !important;
+}
+
+body.nomenclature-game-active #markers .terrain-marker-new {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+@media (max-width: 600px), (pointer: coarse) {
+    #toolbar {
+        right: 8px;
+        bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+        left: 8px;
+        gap: 6px;
+    }
+
+    #plantSearch {
+        left: 0;
+        width: 100vw;
+        transform: none;
+    }
+
+    body.sort-page-active #plantSearch {
+        transform: translateX(-100vw);
+    }
+
+    #searchResults {
+        position: fixed;
+        top: var(--plant-search-bottom);
+        right: 0;
+        bottom: auto;
+        left: 0;
+        z-index: 2001;
+        width: 100vw;
+        height: calc(100vh - var(--plant-search-bottom));
+        height: calc(100lvh - var(--plant-search-bottom));
+        max-height: none;
+        border: 0;
+        background: #fff;
+    }
+
+    #searchResults::-webkit-scrollbar {
+        width: 20px;
+    }
+
+    #searchResults::-webkit-scrollbar-thumb {
+        border-width: 3px;
+    }
+
+    #latinNamesToggleButton {
+        width: min(280px, calc(100vw - 16px));
+    }
+
+    #gameHeaderControls {
+        display: flex;
+        position: static;
+        max-width: min(42vw, 190px);
+        align-items: center;
+        gap: 6px;
+    }
+
+    body.nomenclature-game-active #gameHeaderControls {
+        max-width: calc(100vw - 16px);
+    }
+
+    #gameModeButton {
+        display: block;
+        position: static;
+        min-height: 40px;
+        flex: 0 1 auto;
+    }
+
+    #nomenclatureGameQuit {
+        flex: 0 0 auto;
+    }
+
+    #nomenclatureGamePanel {
+        right: 8px;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        left: 8px;
+        width: auto;
+        max-height: min(55vh, 500px);
+        margin: 0 auto;
+        padding: 9px 12px calc(9px + env(safe-area-inset-bottom, 0px));
+    }
+
+    #nomenclatureGamePanel h2 {
+        display: none;
+    }
 }
 
 button {
@@ -55,25 +856,21 @@ button {
     cursor: pointer;
 }
 
-#mapCalibrationButton {
-    display: none;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    font-size: 24px;
-    line-height: 1;
-    touch-action: manipulation;
-}
+
 
 #adminAccessControls {
-    position: absolute;
-    top: 0;
-    right: -10px;
-    width: 44px;
+    position: static;
+    width: 40px;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
     gap: 2px;
+}
+
+#adminAccessControls button {
+    float: none !important;
 }
 
 .toolbar-control-frame {
@@ -82,343 +879,6 @@ button {
     background: transparent;
 }
 
-#mapCalibrationModal {
-    display: none;
-    position: fixed;
-    top: 70px;
-    right: 12px;
-    z-index: 9000;
-    pointer-events: none;
-}
-
-#mapCalibrationPanel {
-    width: min(420px, calc(100vw - 32px));
-    max-height: calc(100vh - 86px);
-    overflow-y: auto;
-    padding: 22px;
-    border: 2px solid #333;
-    border-radius: 12px;
-    background: white;
-    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.35);
-    text-align: center;
-    pointer-events: auto;
-}
-
-#calibrationAim {
-    display: none;
-    position: fixed;
-    z-index: 8998;
-    width: 40px;
-    height: 40px;
-    pointer-events: none;
-    transform: translate(-50%, -50%);
-}
-
-#calibrationAim::before,
-#calibrationAim::after {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    display: block;
-    content: "";
-    background: var(--calibration-aim-color, #1769aa);
-    box-shadow: 0 0 1px white;
-}
-
-#calibrationAim::before {
-    width: 38px;
-    height: 1.3px;
-    transform: translate(-50%, -50%);
-}
-
-#calibrationAim::after {
-    width: 1.3px;
-    height: 38px;
-    transform: translate(-50%, -50%);
-}
-
-#calibrationAim.reference {
-    --calibration-aim-color: #1769aa;
-}
-
-#calibrationAim.webp {
-    --calibration-aim-color: #8e44ad;
-}
-
-body.calibration-placement-active #map-container,
-body.calibration-placement-active #map-container * {
-    cursor: none !important;
-}
-
-#mapCalibrationTitle {
-    margin-bottom: 12px;
-    font-size: 18px;
-    font-weight: bold;
-}
-
-#closeMapCalibrationButton {
-    padding: 8px 18px;
-    border: 1px solid #aaa;
-    border-radius: 6px;
-    background: #eee;
-    font-size: 15px;
-}
-
-#calibrationPlanFile {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
-    opacity: 0;
-}
-
-#calibrationPlanFileButton {
-    display: block;
-    width: 100%;
-    margin: 0 0 14px;
-    padding: 7px 10px;
-    border: 1px solid #aaa;
-    border-radius: 6px;
-    background: #eee;
-    font-size: 14px;
-    text-align: center;
-    cursor: pointer;
-}
-
-#calibrationPlanFile:focus-visible + #calibrationPlanFileButton {
-    outline: 2px solid #333;
-    outline-offset: 2px;
-}
-
-#calibrationOpacityLabel {
-    display: block;
-    margin-bottom: 5px;
-    font-size: 14px;
-    text-align: left;
-}
-
-#calibrationOpacity {
-    display: block;
-    width: 100%;
-    margin: 0 0 16px;
-}
-
-#calibrationScaleLabel {
-    display: block;
-    margin-bottom: 5px;
-    font-size: 14px;
-    text-align: left;
-}
-
-#calibrationScale {
-    display: block;
-    width: 100%;
-    margin: 0 0 16px;
-}
-
-#calibrationScaleResults {
-    margin: 0 0 16px;
-    padding: 12px;
-    border: 1px solid #bbb;
-    border-radius: 6px;
-    text-align: left;
-    font-size: 13px;
-}
-
-#calibrationScaleResultsTitle {
-    margin-bottom: 8px;
-    font-size: 15px;
-    font-weight: bold;
-}
-
-#calibrationScaleMeasurements {
-    margin: 8px 0;
-    padding-left: 20px;
-    line-height: 1.45;
-}
-
-#calibrationScaleActions {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 10px;
-}
-
-#calibrationScaleActions button {
-    padding: 7px 10px;
-    border: 1px solid #aaa;
-    border-radius: 6px;
-    background: #eee;
-    font-size: 14px;
-}
-
-#calibrationScaleActions button:disabled {
-    cursor: default;
-    opacity: 0.55;
-}
-
-#calibrationScaleValidationMessage {
-    margin-top: 8px;
-    color: #27632a;
-    font-weight: bold;
-}
-
-#calibrationPlanActions {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 16px;
-}
-
-#calibrationPlanActions button {
-    padding: 7px 10px;
-    border: 1px solid #aaa;
-    border-radius: 6px;
-    background: #eee;
-    font-size: 14px;
-}
-
-#calibrationPlanActions button:disabled {
-    cursor: default;
-    opacity: 0.55;
-}
-
-#calibrationPlan.movable {
-    cursor: grab;
-}
-
-#calibrationPointControls {
-    margin: 0 0 16px;
-    text-align: left;
-    font-size: 14px;
-}
-
-.calibrationPointGroup {
-    margin-top: 8px;
-}
-
-.calibrationPointGroupTitle {
-    margin-bottom: 5px;
-    font-weight: bold;
-}
-
-.calibrationPointButtons {
-    display: flex;
-    gap: 6px;
-}
-
-.calibrationPointEntry {
-    display: flex;
-    gap: 2px;
-}
-
-.calibrationPointButtons button,
-#clearCalibrationPointsButton {
-    padding: 6px 9px;
-    border: 1px solid #aaa;
-    border-radius: 6px;
-    background: #eee;
-    font-size: 13px;
-}
-
-.calibrationPointButtons button[aria-pressed="true"] {
-    outline: 2px solid #333;
-}
-
-.calibrationPointMoveButton {
-    min-width: 27px;
-    padding: 5px !important;
-}
-
-#calibrationPointStatus {
-    margin-top: 8px;
-    line-height: 1.5;
-}
-
-#calibrationPoints {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-}
-
-.calibrationPointMarker {
-    position: absolute;
-    z-index: 1;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: transparent;
-    font-size: 0;
-    pointer-events: auto;
-    touch-action: none;
-    user-select: none;
-    transform: translate(-50%, -50%) scale(var(--calibration-point-screen-factor, 1));
-    cursor: default;
-}
-
-.calibrationPointMarker::before,
-.calibrationPointMarker::after {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    display: block;
-    content: "";
-    background: var(--calibration-point-color);
-    box-shadow: 0 0 1px white;
-    pointer-events: none;
-}
-
-.calibrationPointMarker::before {
-    width: 36px;
-    height: 1.2px;
-    transform: translate(-50%, -50%);
-}
-
-.calibrationPointMarker::after {
-    width: 1.2px;
-    height: 36px;
-    transform: translate(-50%, -50%);
-}
-
-.calibrationPointLabel {
-    position: absolute;
-    bottom: calc(100% + 3px);
-    left: 50%;
-    color: var(--calibration-point-color);
-    font: bold 15px/18px Arial, sans-serif;
-    white-space: nowrap;
-    text-shadow: -1px -1px 1px white, 1px -1px 1px white,
-        -1px 1px 1px white, 1px 1px 1px white;
-    transform: translateX(-50%);
-    pointer-events: none;
-}
-
-.calibrationPointMarker.reference {
-    --calibration-point-color: #1769aa;
-}
-
-.calibrationPointMarker.webp {
-    --calibration-point-color: #8e44ad;
-}
-
-.calibrationPointMarker.active {
-    outline: 2px dashed var(--calibration-point-color);
-    outline-offset: 2px;
-    cursor: grab;
-}
-
-#calibrationPointActions {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 8px;
-}
 /* BOUTON QR CODE GSM */
 /* =====================================================
    QR CODE
@@ -534,12 +994,7 @@ top: 0;
     cursor: grabbing;
 }
 
-/* Calibration : les marqueurs restent visibles mais ne sont plus interactifs.
-   Les événements "traversent" les marqueurs et atteignent la carte (zoom/pan OK). */
-body.map-calibration-open #markers .marker,
-body.map-calibration-open #markers .terrain-marker-new {
-    pointer-events: none !important;
-}
+
 
 
 #map {
@@ -561,17 +1016,7 @@ body.map-calibration-open #markers .terrain-marker-new {
             pointer-events: none;
         }
 
-#calibrationPlan {
-    position: absolute;
-    left: 0;
-    top: 0;
-    display: block;
-    width: auto;
-    height: auto;
-    max-width: none;
-    pointer-events: none;
-    user-select: none;
-}
+
 
 /* MARQUEURS DES PLANTES */
 
@@ -589,7 +1034,7 @@ body.map-calibration-open #markers .terrain-marker-new {
 .marker {
     position: absolute;
 
-    transform: translate(-50%, -50%) scale(var(--marker-counter-scale, 1));
+    transform: translate(-50%, -50%) rotate(var(--map-counter-rotation, 0rad)) scale(var(--marker-counter-scale, 1));
 
     width: 24px;
     height: 24px;
@@ -613,13 +1058,13 @@ body.map-calibration-open #markers .terrain-marker-new {
 
 #map-container.plant-deletion-cursor,
 #map-container.plant-deletion-cursor .marker {
-    cursor: var(--map-action-cursor, crosshair) !important;
+    cursor: crosshair !important;
 }
 
 #map-container.plant-add-cursor-active,
 #map-container.plant-add-cursor-active .marker,
 #map-container.plant-add-cursor-active .terrain-marker-new {
-    cursor: var(--map-action-cursor, crosshair) !important;
+    cursor: crosshair !important;
 }
 
 #map-container.desktop-edit-cursor,
@@ -658,13 +1103,14 @@ body.map-calibration-open #markers .terrain-marker-new {
 #proposalMenu {
     display: none;
     position: absolute;
-    top: calc(100% + 12px);
+    top: auto;
+    bottom: calc(100% + 8px);
     left: 1px;
     z-index: 2001;
     box-sizing: border-box;
     width: 44px;
-    min-height: 100px;
-    padding: 3px 2px;
+    min-height: 0;
+    padding: 2px;
 }
 
 #proposalMenu button {
@@ -674,7 +1120,7 @@ body.map-calibration-open #markers .terrain-marker-new {
     align-items: center;
     justify-content: center;
     width: 44px;
-    height: 44px;
+    height: 38px;
     margin: 0 auto;
     padding: 0;
     border: none;
@@ -691,6 +1137,12 @@ body.map-calibration-open #markers .terrain-marker-new {
 
 #proposalMenu button:active {
     background: transparent;
+}
+
+/* La commande Contribuer reste accessible pour annuler une suppression en cours. */
+body:has(#deletePlantConfirmation[style*="display: flex"]) #toolbar,
+body:has(#deletePlantConfirmation[style*="display: flex"]) #mobileNavigation {
+    z-index: 10001;
 }
 
 #addPlantMenuAction {
@@ -723,28 +1175,70 @@ body.map-calibration-open #markers .terrain-marker-new {
     stroke: currentColor;
 }
 
+:root {
+    --contribution-bubble-width: min(280px, calc(100vw - 24px));
+    --contribution-bubble-height: 140px;
+}
+#terrainForm, #plantNameProposalDialog, #mobileDeletionSelectionPanel, #deletePlantConfirmation > div {
+    box-sizing: border-box;
+    width: var(--contribution-bubble-width);
+}
+#plantNameProposalDialog, #mobileDeletionSelectionPanel, #deletePlantConfirmation > div {
+    height: var(--contribution-bubble-height);
+    overflow: auto;
+}
+#plantNameProposalDialog, #deletePlantConfirmation > div {
+    padding: 6px 12px;
+    border: 2px solid #333;
+    border-radius: 10px;
+    background: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,.3);
+    line-height: 1.2;
+}
+#plantNameProposalDialog h2 { font-size: 16px; margin: 0 0 4px; text-align: center; }
+#plantNameProposalDialog p { margin: 3px 0; font-size: 14px; }
+#plantNameProposalDialog, #mobileDeletionSelectionPanel, #deletePlantConfirmation > div {
+    flex-direction: column;
+    justify-content: safe center;
+}
+#deletePlantConfirmation > div { display: flex; align-items: center; }
+#plantNameProposalActions { display: flex; justify-content: center; gap: 6px; }
 #plantNameProposalDialog {
     display: none;
     position: fixed;
     z-index: 5000;
     left: 50%;
-    top: 50%;
+    top: calc(50% - 12px);
     transform: translate(-50%, -50%);
     box-sizing: border-box;
-    width: min(420px, calc(100vw - 28px));
     max-height: 80vh;
     overflow: auto;
-    padding: 16px;
+    padding: 6px 12px;
     color: #222;
     background: #fff;
-    border: 1px solid #888;
-    border-radius: 8px;
-    box-shadow: 0 4px 18px #0004;
+    border: 2px solid #333;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.3);
 }
 
-#plantNameProposalDialog label { display: block; margin: 10px 0 4px; }
-#plantNameProposalDialog input { box-sizing: border-box; width: 100%; padding: 8px; }
-#plantNameProposalDialog button { min-height: 40px; }
+#plantNameProposalDialog label { display: block; margin: 5px 0 2px; line-height: 1.2; }
+#plantNameProposalDialog input { box-sizing: border-box; width: 100%; padding: 6px 8px; line-height: 1.2; }
+#plantNameProposalDialog button { min-height: 38px; }
+#terrainForm { line-height: 1.2; }
+#terrainForm input { line-height: 1.2; }
+#deletePlantConfirmation > div {
+    transform: translateY(-12px);
+    width: min(360px, calc(100vw - 24px));
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 600px), (pointer: coarse) {
+    #plantNameProposalDialog {
+        max-height: min(80vh, calc(100dvh - 2 * var(--mobile-nav-space, 36px) - 120px));
+    }
+}
 #plantNameProposalAdminActions { margin-top: 10px; text-align: center; }
 #plantNameProposalAdminActions > strong { display: block; text-align: center; }
 #plantNameProposalAdminActions .name-proposal-card { border-top: 1px solid #ccc; padding: 8px 0; }
@@ -756,7 +1250,7 @@ body.map-calibration-open #markers .terrain-marker-new {
         .terrain-marker-new {
     position: absolute;
 
-    transform: translate(-50%, -50%) scale(var(--marker-counter-scale, 1));
+    transform: translate(-50%, -50%) rotate(var(--map-counter-rotation, 0rad)) scale(var(--marker-counter-scale, 1));
 
     width: 24px;
     height: 24px;
@@ -769,6 +1263,18 @@ pointer-events: auto;
 cursor: pointer;
 }
 
+.marker.proposal-pending-marker,
+.terrain-marker-new.proposal-pending-marker {
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    background: #e53935 !important;
+    border: 1px solid black !important;
+    border-radius: 50%;
+    box-shadow: none !important;
+    color: transparent !important;
+    font-size: 0 !important;
+}
 #plantInfo.proposal-pending-centered {
     display: flex;
     flex-direction: column;
@@ -847,6 +1353,8 @@ cursor: pointer;
     cursor: pointer;
     border-bottom: 1px solid #eee;
 }
+
+#terrainForm .terrain-dropdown-item { padding: 7px 9px; }
         
 
 .terrain-dropdown-item:last-child {
@@ -1038,7 +1546,111 @@ cursor: pointer;
     cursor: pointer;
 }
 
-    </style>
+    #mapCompass {
+    position: absolute;
+    left: max(12px, env(safe-area-inset-left, 0px));
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: #555;
+    touch-action: none;
+    user-select: none;
+}
+#mapCompass svg { display: block; width: 44px; height: 44px; pointer-events: none; }
+#mapCompass #aiguille { transform: rotate(var(--map-rotation, 0rad)); }
+#mapCompass:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+#mapCompass circle, #mapCompass #aiguille path { fill: #f5f5f5; }
+#mapScale {
+    position: absolute;
+    right: calc(max(12px, env(safe-area-inset-right, 0px)) + 6px);
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    z-index: 4;
+    color: #333;
+    font: 600 12px/1.2 Arial, sans-serif;
+    text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+    pointer-events: none;
+    user-select: none;
+}
+#mapScale[hidden] { display: none; }
+#mapScaleLabel { display: block; text-align: center; white-space: nowrap; }
+#mapScaleLine {
+    display: block;
+    box-sizing: border-box;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px;
+    filter: drop-shadow(0 1px 1px #fff);
+}
+#mapDistanceOverlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+    overflow: visible;
+    color: #333;
+}
+#mapDistanceOverlay[hidden] { display: none; }
+#mapDistanceOverlay text {
+    font: 600 14px Arial, sans-serif;
+    fill: currentColor;
+    stroke: #fff;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    paint-order: stroke fill;
+}
+#planMetricGrid {
+    --plan-grid-color: rgba(55, 65, 60, .38);
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-position: 0 0;
+    background-image: linear-gradient(to right, var(--plan-grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--plan-grid-color) 1px, transparent 1px);
+}
+#planGridLegend {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    color: rgba(55, 65, 60, .38);
+    font: 600 12px/1.2 Arial, sans-serif;
+    pointer-events: none;
+}
+#planGridLegend span {
+    position: absolute;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+}
+#planGridLegend #planGridLegendVertical { transform: translate(-50%, -50%) rotate(-90deg); }
+#planMetricGrid[hidden], #planGridLegend[hidden] { display: none; }
+@media (max-width: 600px), (pointer: coarse) {
+    #mapCompass { bottom: 12px; }
+    #mapScale { bottom: 24px; }
+    body:not(.mobile-nav-ready) #mapCompass, body.nomenclature-game-active #mapCompass {
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    }
+    body:not(.mobile-nav-ready) #mapScale, body.nomenclature-game-active #mapScale {
+        bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    }
+}
+</style>
+<link rel="stylesheet" href="./mobile-navigation.css">
+<script src="./map-geometry.js?v=scale-guard-1"></script>
+<script src="./map-distance.js"></script>
+<script src="./map-grid.js?v=threshold-1"></script>
+<link rel="stylesheet" href="./plan-calibration.css">
+<script src="./desktop-interface.js"></script>
+<link rel="stylesheet" href="./desktop-interface.css">
 </head>
 
 <body>
@@ -1050,6 +1662,14 @@ cursor: pointer;
 </div>
 
 <div id="toolbar">
+    <button id="desktopHomeButton" type="button" class="desktop-nav-button" aria-label="Accueil">
+        <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M12 27L29 12C31 10.5 33 10.5 35 12L52 27C53.5 28.3 54 29.5 54 31V50C54 52.5 52.5 54 50 54H14C11.5 54 10 52.5 10 50V31C10 29.5 10.5 28.3 12 27Z"/><path d="M26 54V40C26 38.5 27 37.5 28.5 37.5H35.5C37 37.5 38 38.5 38 40V54"/></svg>
+        <span>Accueil</span>
+    </button>
+    <button id="desktopRankingButton" type="button" class="desktop-nav-button" aria-label="Classement">
+        <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M20 10H44V26C44 34 38 40 32 40C26 40 20 34 20 26Z"/><path d="M20 16H14C14 25 18 29 21.5 30M44 16H50C50 25 46 29 42.5 30"/><path d="M32 40V54M23 54H41"/></svg>
+        <span>Classement</span>
+    </button>
 <div id="proposalMenuContainer">
     <button
         id="addTerrainButton"
@@ -1070,11 +1690,18 @@ cursor: pointer;
             <span class="desktop-proposal-pencil" aria-hidden="true">✏️</span>
             <svg class="mobile-proposal-pencil" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9M15 3h6v6M10 14l10-10 3 3-10 10-4 1 1-4Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <button id="deletePlantMenuAction" type="button" role="menuitem" aria-label="Proposer la suppression d'une plante" title="Proposer la suppression">
+        <button id="deletePlantMenuAction" type="button" role="menuitem" aria-label="Proposer une suppression de plante" title="Proposer une suppression">
             🗑️
         </button>
     </div>
 </div>
+<div id="gameHeaderControls">
+    <button id="gameModeButton" type="button" title="Démarrer le mode jeu">🎯 Mode jeu</button>
+</div>
+    <button id="desktopShareButton" type="button" class="desktop-nav-button" aria-label="Partager">
+        <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="9" y="9" width="18" height="18" rx="3"/><rect x="37" y="9" width="18" height="18" rx="3"/><rect x="9" y="37" width="18" height="18" rx="3"/><rect x="15" y="15" width="6" height="6" rx="1"/><rect x="43" y="15" width="6" height="6" rx="1"/><rect x="15" y="43" width="6" height="6" rx="1"/><path d="M38 39H44M52 39H55M38 47V55M46 47H55M46 55H55"/></svg>
+        <span>Partager</span>
+    </button>
 
 <section id="plantNameProposalDialog" role="dialog" aria-modal="true" aria-labelledby="plantNameProposalTitle">
     <h2 id="plantNameProposalTitle">Proposer une modification</h2>
@@ -1084,33 +1711,19 @@ cursor: pointer;
     <label for="plantNameProposalLatin">Nom latin proposé</label>
     <input id="plantNameProposalLatin" maxlength="250" autocomplete="off">
     <p id="plantNameProposalMessage" role="status"></p>
-    <button id="submitPlantNameProposal" type="button">Envoyer</button>
-    <button id="cancelPlantNameProposal" type="button">Annuler</button>
+    <div id="plantNameProposalActions">
+        <button id="submitPlantNameProposal" type="button">Envoyer</button>
+        <button id="cancelPlantNameProposal" type="button">Annuler</button>
+    </div>
 </section>
 
-<div id="adminAccessControls">
-    <button id="loginButton" onclick="login()" style="float: right;">
-    🔐
-</button>
+    <span id="adminStatus"></span>
 
-<button id="logoutButton"
-        onclick="logout()"
-        style="display:none; float: right;">
-    🔓
-</button>
 
-<button
-    id="mapCalibrationButton"
-    type="button"
-    aria-label="Calibration de la carte"
-    title="Calibration de la carte"
-    onclick="toggleMapCalibration()"
->
-    🗺️
-</button>
+
 </div>
 
-    <div id="loginModal">
+<div id="loginModal">
 
     <div id="loginBox">
 
@@ -1152,104 +1765,7 @@ cursor: pointer;
 
 </div>
 
-    <span id="adminStatus"></span>
-
-
-
-</div>
-
-<div id="mapCalibrationModal" role="dialog" aria-modal="false" aria-labelledby="mapCalibrationTitle">
-    <div id="mapCalibrationPanel">
-        <div id="mapCalibrationTitle">🗺️ Calibration de la carte</div>
-        <input
-            id="calibrationPlanFile"
-            type="file"
-            accept=".webp,image/webp"
-            onchange="loadCalibrationPlan()"
-        >
-        <label id="calibrationPlanFileButton" for="calibrationPlanFile">Choisir un fichier WebP</label>
-        <label id="calibrationOpacityLabel" for="calibrationOpacity">
-            Transparence : 50 %
-        </label>
-        <input
-            id="calibrationOpacity"
-            type="range"
-            min="0"
-            max="100"
-            step="1"
-            value="50"
-            oninput="updateCalibrationOpacity()"
-        >
-        <label id="calibrationScaleLabel" for="calibrationScale">
-            Taille du plan : 100 %
-        </label>
-        <input
-            id="calibrationScale"
-            type="range"
-            min="25"
-            max="200"
-            step="1"
-            value="100"
-            oninput="updateCalibrationScale()"
-            disabled
-        >
-        <div id="calibrationPointControls">
-            <strong>📍 Points de référence</strong>
-            <div class="calibrationPointGroup">
-                <div class="calibrationPointGroupTitle">Plan actuel</div>
-                <div class="calibrationPointButtons">
-                    <div class="calibrationPointEntry"><button type="button" data-calibration-group="reference" data-calibration-label="A" onclick="selectCalibrationPoint('reference', 'A')">A</button><button class="calibrationPointMoveButton" data-calibration-move-group="reference" data-calibration-move-label="A" type="button" onclick="armCalibrationPointMove('reference', 'A')" aria-label="Déverrouiller le point A" title="Déplacer A" disabled>↔</button></div>
-                    <div class="calibrationPointEntry"><button type="button" data-calibration-group="reference" data-calibration-label="B" onclick="selectCalibrationPoint('reference', 'B')">B</button><button class="calibrationPointMoveButton" data-calibration-move-group="reference" data-calibration-move-label="B" type="button" onclick="armCalibrationPointMove('reference', 'B')" aria-label="Déverrouiller le point B" title="Déplacer B" disabled>↔</button></div>
-                    <div class="calibrationPointEntry"><button type="button" data-calibration-group="reference" data-calibration-label="C" onclick="selectCalibrationPoint('reference', 'C')">C</button><button class="calibrationPointMoveButton" data-calibration-move-group="reference" data-calibration-move-label="C" type="button" onclick="armCalibrationPointMove('reference', 'C')" aria-label="Déverrouiller le point C" title="Déplacer C" disabled>↔</button></div>
-                    <div class="calibrationPointEntry"><button type="button" data-calibration-group="reference" data-calibration-label="D" onclick="selectCalibrationPoint('reference', 'D')">D</button><button class="calibrationPointMoveButton" data-calibration-move-group="reference" data-calibration-move-label="D" type="button" onclick="armCalibrationPointMove('reference', 'D')" aria-label="Déverrouiller le point D" title="Déplacer D" disabled>↔</button></div>
-                </div>
-            </div>
-            <div class="calibrationPointGroup">
-                <div class="calibrationPointGroupTitle">Nouveau WebP</div>
-                <div class="calibrationPointButtons">
-                    <div class="calibrationPointEntry"><button type="button" data-calibration-group="webp" data-calibration-label="A" onclick="selectCalibrationPoint('webp', 'A')" disabled>A′</button><button class="calibrationPointMoveButton" data-calibration-move-group="webp" data-calibration-move-label="A" type="button" onclick="armCalibrationPointMove('webp', 'A')" aria-label="Déverrouiller le point A′" title="Déplacer A′" disabled>↔</button></div>
-                    <div class="calibrationPointEntry"><button type="button" data-calibration-group="webp" data-calibration-label="B" onclick="selectCalibrationPoint('webp', 'B')" disabled>B′</button><button class="calibrationPointMoveButton" data-calibration-move-group="webp" data-calibration-move-label="B" type="button" onclick="armCalibrationPointMove('webp', 'B')" aria-label="Déverrouiller le point B′" title="Déplacer B′" disabled>↔</button></div>
-                    <div class="calibrationPointEntry"><button type="button" data-calibration-group="webp" data-calibration-label="C" onclick="selectCalibrationPoint('webp', 'C')" disabled>C′</button><button class="calibrationPointMoveButton" data-calibration-move-group="webp" data-calibration-move-label="C" type="button" onclick="armCalibrationPointMove('webp', 'C')" aria-label="Déverrouiller le point C′" title="Déplacer C′" disabled>↔</button></div>
-                    <div class="calibrationPointEntry"><button type="button" data-calibration-group="webp" data-calibration-label="D" onclick="selectCalibrationPoint('webp', 'D')" disabled>D′</button><button class="calibrationPointMoveButton" data-calibration-move-group="webp" data-calibration-move-label="D" type="button" onclick="armCalibrationPointMove('webp', 'D')" aria-label="Déverrouiller le point D′" title="Déplacer D′" disabled>↔</button></div>
-                </div>
-            </div>
-            <div id="calibrationPointStatus">Sélectionnez un point dans le panneau, puis placez-le sur la carte.</div>
-            <div id="calibrationPointActions">
-                <button id="clearCalibrationPointsButton" type="button" onclick="clearCalibrationPoints()">🗑️ Effacer les points</button>
-            </div>
-        </div>
-        <section id="calibrationScaleResults" aria-live="polite">
-            <div id="calibrationScaleResultsTitle">Résultat de la calibration</div>
-            <div id="calibrationScaleResultStatus">Placez les quatre paires de points pour calculer l'échelle.</div>
-            <div id="calibrationScaleResultValue">Échelle calculée : —</div>
-            <div id="calibrationScaleResultPercent">Échelle en pourcentage : —</div>
-            <div id="calibrationScaleResultSpread">Écart entre les mesures : —</div>
-            <ul id="calibrationScaleMeasurements"></ul>
-            <div id="calibrationScaleActions">
-                <button id="validateCalibrationScaleButton" type="button" onclick="validateCalibrationScale()" disabled>
-                    ✅ Valider l'échelle
-                </button>
-            </div>
-            <div id="calibrationScaleValidationMessage" aria-live="polite"></div>
-        </section>
-        <div id="calibrationPlanActions">
-            <button id="toggleCalibrationPlanButton" type="button" onclick="toggleCalibrationPlan()" disabled>
-                👁️ Afficher / masquer le nouveau plan
-            </button>
-            <button id="removeCalibrationPlanButton" type="button" onclick="removeCalibrationPlan()" disabled>
-                🗑️ Retirer le plan
-            </button>
-        </div>
-        <button id="closeMapCalibrationButton" type="button" onclick="closeMapCalibration()">
-            Fermer
-        </button>
-    </div>
-</div>
-
-<div id="calibrationAim" aria-hidden="true"></div>
-
-
-<button id="qrShareButton" aria-label="Afficher le QR code">
+    <button id="qrShareButton" aria-label="Afficher le QR code">
     <img
         src="qr-code.svg"
         alt="QR code pour accéder à la carte"
@@ -1265,6 +1781,28 @@ cursor: pointer;
 
 </div>
 <div id="map-container">
+    <button id="mapCompass" type="button" aria-label="Orienter la carte vers le nord" title="Revenir au nord">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="32" cy="32" r="24"/>
+          <g id="aiguille" style="transform-origin: 32px 32px">
+            <path d="M32 15L41 47L32 41L23 47Z"/>
+          </g>
+        </svg>
+    </button>
+    <div id="mapScale" hidden role="img" aria-label="Échelle du plan">
+        <span id="mapScaleLabel"></span>
+        <span id="mapScaleLine" aria-hidden="true"></span>
+    </div>
+    <div id="planMetricGrid" hidden aria-hidden="true"></div>
+    <div id="planGridLegend" hidden aria-hidden="true">
+        <span id="planGridLegendHorizontal">1 m</span>
+        <span id="planGridLegendVertical">1 m</span>
+    </div>
+    <svg id="mapDistanceOverlay" hidden aria-hidden="true" focusable="false">
+        <line id="mapDistanceLine" stroke="currentColor" stroke-width="2" stroke-linecap="butt"/>
+        <path id="mapDistanceArrows" fill="currentColor"/>
+        <text id="mapDistanceLabel" text-anchor="middle"></text>
+    </svg>
 
     <div id="map">
 
@@ -1275,9 +1813,10 @@ cursor: pointer;
 
         <div id="markers"></div>
 
-        <div id="calibrationPoints" aria-label="Points de référence de calibration"></div>
 
     </div>
+
+    <svg id="latinNameOverlay" aria-hidden="true" focusable="false"></svg>
 
 </div>
 
@@ -1296,10 +1835,10 @@ cursor: pointer;
 */
 
 const SUPABASE_URL =
-    "https://dllbwtpooiskvuhtxpck.supabase.co";
+    "https://wcdhghogvargjwsvljzy.supabase.co";
 
 const SUPABASE_KEY =
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRsbGJ3dHBvb2lza3Z1aHR4cGNrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA0MTY0NzUsImV4cCI6MjEwNTk5MjQ3NX0.1t7WZnkfFmOT2Iuy7kJCa9frax-CVSf1s-hZakq-wjg";
+    "sb_publishable_HEkxwYdy0DEcfRK7YOz-IA_q4iG31-J";
 
     const supabaseClient =
     window.supabase.createClient(
@@ -1320,15 +1859,7 @@ async function login() {
 }
 
 document.addEventListener("keydown", function(event) {
-
-    if (mapCalibrationIsOpen &&
-        !calibrationEventIsOnAllowedUi(event)) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        return;
-    }
-
-    const loginModal =
+const loginModal =
         document.getElementById("loginModal");
 
     if (
@@ -1433,930 +1964,6 @@ async function logout() {
 }
 
 
-let mapCalibrationIsOpen = false;
-let calibrationPlacementSequenceActive = false;
-let calibrationPlacementCompleted = false;
-let activeCalibrationPointMove = null;
-
-function suspendPlantInteractionsForCalibration() {
-    // Copie en cours de placement
-    if (pendingPlantDuplicate && !pendingPlantDuplicate.isSubmitting) {
-        discardPendingPlantDuplicate();
-    }
-
-    // Déplacement PC en cours
-    if (desktopMoveMarker) {
-        desktopMoveMarker.dataset.moveEnabled = "false";
-        desktopMoveMarker.style.cursor = "pointer";
-        desktopMoveMarker.style.zIndex = "";
-        if (desktopMoveOriginalAppearance) {
-            desktopMoveMarker.style.background = desktopMoveOriginalAppearance.background;
-            desktopMoveMarker.style.border = desktopMoveOriginalAppearance.border;
-            desktopMoveMarker.style.boxShadow = desktopMoveOriginalAppearance.boxShadow;
-        }
-        desktopMoveMarker = null;
-        desktopMoveOriginalAppearance = null;
-    }
-
-    // Déplacement GSM en cours
-    if (mobileMoveMarker) {
-        if (mobileMoveOriginalAppearance) {
-            mobileMoveMarker.style.background = mobileMoveOriginalAppearance.background;
-            mobileMoveMarker.style.border = mobileMoveOriginalAppearance.border;
-            mobileMoveMarker.style.boxShadow = mobileMoveOriginalAppearance.boxShadow;
-        }
-        mobileMoveMarker.dataset.mobileMove = "false";
-        mobileMoveMarker.style.zIndex = "";
-        mobileMoveMarker = null;
-        mobileMoveData = null;
-        mobileMoveOriginalAppearance = null;
-    }
-
-    // Formulaire de proposition ouvert
-    const adminForm = document.getElementById("terrainAdminForm");
-    if (adminForm) adminForm.style.display = "none";
-}
-
-function openMapCalibration() {
-    const panel = document.getElementById("mapCalibrationModal");
-    if (panel) {
-        suspendPlantInteractionsForCalibration();
-        panel.style.display = "block";
-        mapCalibrationIsOpen = true;
-        document.body.classList.add("map-calibration-open");
-        hidePlantInfo();
-    }
-}
-
-function toggleMapCalibration() {
-    if (mapCalibrationIsOpen) {
-        closeMapCalibration();
-    } else {
-        openMapCalibration();
-    }
-}
-
-// Éléments d'interface qui doivent rester utilisables pendant la calibration.
-const CALIBRATION_ALLOWED_UI_SELECTOR =
-    "#mapCalibrationPanel, #mapCalibrationButton, #pwaInstallPrompt";
-
-function calibrationEventIsOnAllowedUi(event) {
-    return event.target instanceof Element &&
-        Boolean(event.target.closest(CALIBRATION_ALLOWED_UI_SELECTOR));
-}
-
-function closeMapCalibration() {
-    setCalibrationPlanMoveMode(false);
-    mapCalibrationIsOpen = false;
-    calibrationPlanDragging = false;
-    activeCalibrationPointDrag = null;
-    activeCalibrationPointMove = null;
-    selectedCalibrationPoint = null;
-    calibrationPlacementSequenceActive = false;
-    calibrationPlacementCompleted = false;
-    document.body.classList.remove("map-calibration-open", "calibration-placement-active");
-    const aim = document.getElementById("calibrationAim");
-    if (aim) aim.style.display = "none";
-    const panel = document.getElementById("mapCalibrationModal");
-    if (panel) {
-        panel.style.display = "none";
-    }
-    renderCalibrationPoints();
-}
-
-let calibrationPlanObjectUrl = null;
-let pendingCalibrationPlanObjectUrl = null;
-let calibrationPlanLoadVersion = 0;
-let calibrationOffsetX = 0;
-let calibrationOffsetY = 0;
-let calibrationScale = 1;
-let calibrationPlanMoveMode = false;
-let calibrationPlanDragging = false;
-let calibrationPlanDragStartX = 0;
-let calibrationPlanDragStartY = 0;
-let calibrationPlanDragOffsetX = 0;
-let calibrationPlanDragOffsetY = 0;
-const calibrationPoints = {
-    A: { referenceX: null, referenceY: null, calibrationX: null, calibrationY: null },
-    B: { referenceX: null, referenceY: null, calibrationX: null, calibrationY: null },
-    C: { referenceX: null, referenceY: null, calibrationX: null, calibrationY: null },
-    D: { referenceX: null, referenceY: null, calibrationX: null, calibrationY: null }
-};
-let selectedCalibrationPoint = null;
-let calibrationPointsVisible = true;
-let activeCalibrationPointDrag = null;
-let calculatedCalibrationScale = null;
-
-// Translation (X/Y) qui superpose au mieux A′B′C′D′ sur A B C D pour l'échelle donnée
-// (échelle uniforme : moyenne des écarts, soit les moindres carrés pour une translation).
-function computeCalibrationOffsetForScale(targetScale) {
-    let sumX = 0;
-    let sumY = 0;
-    let count = 0;
-    ["A", "B", "C", "D"].forEach(function(label) {
-        const point = calibrationPoints[label];
-        if (![point.referenceX, point.referenceY, point.calibrationX, point.calibrationY]
-            .every(Number.isFinite)) {
-            return;
-        }
-        sumX += point.referenceX - point.calibrationX * targetScale;
-        sumY += point.referenceY - point.calibrationY * targetScale;
-        count++;
-    });
-    return count === 4 ? { x: sumX / count, y: sumY / count } : null;
-}
-
-function getCalibrationPointMapPosition(group, point) {
-    const data = calibrationPoints[point];
-    if (!data) {
-        return null;
-    }
-
-    if (group === "reference") {
-        return data.referenceX === null || data.referenceY === null
-            ? null
-            : { x: data.referenceX, y: data.referenceY };
-    }
-
-    if (data.calibrationX === null || data.calibrationY === null) {
-        return null;
-    }
-
-    return {
-        x: calibrationOffsetX + data.calibrationX * calibrationScale,
-        y: calibrationOffsetY + data.calibrationY * calibrationScale
-    };
-}
-
-function updateCalibrationPointStatus() {
-    const status = document.getElementById("calibrationPointStatus");
-    if (!status) {
-        return;
-    }
-
-    const pointStatus = ["A", "B", "C", "D"].map(function(label) {
-        const point = calibrationPoints[label];
-        const referencePlaced = point.referenceX !== null && point.referenceY !== null;
-        const calibrationPlaced = point.calibrationX !== null && point.calibrationY !== null;
-        return label + " : " + (referencePlaced ? "placé" : "—") +
-            " · " + label + "' : " + (calibrationPlaced ? "placé" : "—");
-    });
-
-    if (activeCalibrationPointMove) {
-        const name = activeCalibrationPointMove.group === "reference"
-            ? activeCalibrationPointMove.label
-            : activeCalibrationPointMove.label + "′";
-        status.textContent = "Point actif : " + name + " — déplacer le point sur la carte.";
-        status.style.whiteSpace = "normal";
-    } else if (selectedCalibrationPoint) {
-        const name = selectedCalibrationPoint.group === "reference"
-            ? selectedCalibrationPoint.label
-            : selectedCalibrationPoint.label + "′";
-        status.textContent = selectedCalibrationPoint.group === "webp"
-            ? "Placez maintenant " + name + " sur le nouveau WebP."
-            : "Point actif : " + name + " — cliquez sur le plan pour le placer.";
-        status.style.whiteSpace = "normal";
-    } else if (calibrationPlacementCompleted) {
-        status.textContent = "✅ Les 4 paires de points sont placées";
-        status.style.whiteSpace = "normal";
-    } else {
-        status.textContent = pointStatus.join("\n");
-        status.style.whiteSpace = "pre-line";
-    }
-
-    document.querySelectorAll("[data-calibration-group][data-calibration-label]")
-        .forEach(function(button) {
-            const selected = selectedCalibrationPoint &&
-                selectedCalibrationPoint.group === button.dataset.calibrationGroup &&
-                selectedCalibrationPoint.label === button.dataset.calibrationLabel;
-            button.setAttribute("aria-pressed", String(Boolean(selected)));
-        });
-
-    document.querySelectorAll(".calibrationPointMoveButton").forEach(function(button) {
-        const group = button.dataset.calibrationMoveGroup;
-        const label = button.dataset.calibrationMoveLabel;
-        const point = calibrationPoints[label];
-        const exists = Boolean(point) && (group === "reference"
-            ? point.referenceX !== null && point.referenceY !== null
-            : point.calibrationX !== null && point.calibrationY !== null &&
-                Boolean(document.getElementById("calibrationPlan")));
-        button.disabled = !exists;
-        button.setAttribute("aria-pressed", String(Boolean(activeCalibrationPointMove &&
-            activeCalibrationPointMove.group === group &&
-            activeCalibrationPointMove.label === label)));
-    });
-}
-
-function renderCalibrationPoints() {
-    const layer = document.getElementById("calibrationPoints");
-    if (!layer) {
-        return;
-    }
-
-    layer.replaceChildren();
-    layer.style.display = calibrationPointsVisible ? "block" : "none";
-
-    ["reference", "webp"].forEach(function(group) {
-        ["A", "B", "C", "D"].forEach(function(label) {
-            const position = getCalibrationPointMapPosition(group, label);
-            if (!position) {
-                return;
-            }
-
-            const marker = document.createElement("button");
-            marker.type = "button";
-            marker.className = "calibrationPointMarker " + group;
-            marker.dataset.calibrationGroup = group;
-            marker.dataset.calibrationLabel = label;
-            const pointName = group === "webp" ? label + "'" : label;
-            const pointLabel = document.createElement("span");
-            pointLabel.className = "calibrationPointLabel";
-            pointLabel.textContent = pointName;
-            marker.appendChild(pointLabel);
-            marker.style.left = position.x + "px";
-            marker.style.top = position.y + "px";
-            const isActiveMove = activeCalibrationPointMove &&
-                activeCalibrationPointMove.group === group &&
-                activeCalibrationPointMove.label === label;
-            marker.style.pointerEvents = isActiveMove ? "auto" : "none";
-            marker.classList.toggle("active", Boolean(isActiveMove));
-            marker.setAttribute("aria-label", "Déplacer le point " + pointName);
-            marker.title = "Glisser pour déplacer le point " + pointName;
-
-            marker.addEventListener("mousedown", function(event) {
-                if (event.button !== 0 || !activeCalibrationPointMove ||
-                    activeCalibrationPointMove.group !== group ||
-                    activeCalibrationPointMove.label !== label) {
-                    return;
-                }
-
-                event.preventDefault();
-                event.stopPropagation();
-                activeCalibrationPointDrag = { group: group, label: label };
-            });
-            marker.addEventListener("click", function(event) {
-                event.preventDefault();
-                event.stopPropagation();
-            });
-            layer.appendChild(marker);
-        });
-    });
-
-    updateCalibrationPointStatus();
-    updateCalibrationScaleResult();
-}
-
-function selectCalibrationPoint(group, label) {
-    if (group !== "reference" && group !== "webp") {
-        return;
-    }
-    if (group === "webp" && !document.getElementById("calibrationPlan")) {
-        return;
-    }
-    if (!calibrationPoints[label]) {
-        return;
-    }
-
-    setCalibrationPlanMoveMode(false);
-    calibrationPointsVisible = true;
-    selectedCalibrationPoint = { group: group, label: label };
-    activeCalibrationPointMove = null;
-    activeCalibrationPointDrag = null;
-    calibrationPlacementSequenceActive = true;
-    calibrationPlacementCompleted = false;
-    document.body.classList.add("calibration-placement-active");
-    const aim = document.getElementById("calibrationAim");
-    aim.className = group;
-    aim.style.display = "none";
-    updateCalibrationPointStatus();
-}
-
-function storeCalibrationPointFromScreen(group, label, clientX, clientY) {
-    const rect = container.getBoundingClientRect();
-    const mapX = (clientX - rect.left - offsetX) / scale;
-    const mapY = (clientY - rect.top - offsetY) / scale;
-    const point = calibrationPoints[label];
-    document.getElementById("calibrationScaleValidationMessage").textContent = "";
-
-    if (group === "reference") {
-        point.referenceX = mapX;
-        point.referenceY = mapY;
-    } else {
-        point.calibrationX = (mapX - calibrationOffsetX) / calibrationScale;
-        point.calibrationY = (mapY - calibrationOffsetY) / calibrationScale;
-    }
-}
-
-function setCalibrationPointFromScreen(group, label, clientX, clientY) {
-    storeCalibrationPointFromScreen(group, label, clientX, clientY);
-    const sequence = [
-        { group: "reference", label: "A" }, { group: "webp", label: "A" },
-        { group: "reference", label: "B" }, { group: "webp", label: "B" },
-        { group: "reference", label: "C" }, { group: "webp", label: "C" },
-        { group: "reference", label: "D" }, { group: "webp", label: "D" }
-    ];
-    const currentIndex = sequence.findIndex(function(item) {
-        return item.group === group && item.label === label;
-    });
-    const next = calibrationPlacementSequenceActive && currentIndex >= 0
-        ? sequence[currentIndex + 1]
-        : null;
-
-    activeCalibrationPointMove = null;
-    activeCalibrationPointDrag = null;
-    if (next) {
-        selectedCalibrationPoint = next;
-        document.body.classList.add("calibration-placement-active");
-        const aim = document.getElementById("calibrationAim");
-        aim.className = next.group;
-        aim.style.left = clientX + "px";
-        aim.style.top = clientY + "px";
-        aim.style.display = "block";
-    } else {
-        selectedCalibrationPoint = null;
-        calibrationPlacementSequenceActive = false;
-        calibrationPlacementCompleted = group === "webp" && label === "D";
-        document.body.classList.remove("calibration-placement-active");
-        document.getElementById("calibrationAim").style.display = "none";
-    }
-    renderCalibrationPoints();
-}
-
-function armCalibrationPointMove(group, label) {
-    const point = calibrationPoints[label];
-    if (!point || (group !== "reference" && group !== "webp")) return;
-    const placed = group === "reference"
-        ? point.referenceX !== null && point.referenceY !== null
-        : point.calibrationX !== null && point.calibrationY !== null;
-    if (!placed || (group === "webp" && !document.getElementById("calibrationPlan"))) return;
-
-    setCalibrationPlanMoveMode(false);
-    calibrationPointsVisible = true;
-    selectedCalibrationPoint = null;
-    calibrationPlacementSequenceActive = false;
-    calibrationPlacementCompleted = false;
-    activeCalibrationPointMove = { group: group, label: label };
-    document.body.classList.remove("calibration-placement-active");
-    document.getElementById("calibrationAim").style.display = "none";
-    renderCalibrationPoints();
-}
-
-function clearCalibrationPoints() {
-    ["A", "B", "C", "D"].forEach(function(label) {
-        calibrationPoints[label].referenceX = null;
-        calibrationPoints[label].referenceY = null;
-        calibrationPoints[label].calibrationX = null;
-        calibrationPoints[label].calibrationY = null;
-    });
-    selectedCalibrationPoint = null;
-    activeCalibrationPointDrag = null;
-    activeCalibrationPointMove = null;
-    calibrationPlacementSequenceActive = false;
-    calibrationPlacementCompleted = false;
-    document.getElementById("calibrationScaleValidationMessage").textContent = "";
-    document.body.classList.remove("calibration-placement-active");
-    document.getElementById("calibrationAim").style.display = "none";
-    renderCalibrationPoints();
-}
-
-function calibrationEventIsOnMap(event) {
-    return event.target instanceof Element &&
-        Boolean(event.target.closest("#map-container"));
-}
-
-let calibrationPointerDownX = null;
-let calibrationPointerDownY = null;
-document.addEventListener("pointerdown", function(event) {
-    calibrationPointerDownX = event.clientX;
-    calibrationPointerDownY = event.clientY;
-}, true);
-
-document.addEventListener("click", function(event) {
-    if (!event.target.closest("#map-container") || !editMode || !selectedCalibrationPoint ||
-        event.target.closest("#calibrationPoints")) {
-        return;
-    }
-
-    if (calibrationPointerDownX !== null &&
-        Math.hypot(event.clientX - calibrationPointerDownX,
-                   event.clientY - calibrationPointerDownY) > 6) {
-        return; // c'était un glissement (panoramique), pas un clic de placement
-    }
-
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    setCalibrationPointFromScreen(
-        selectedCalibrationPoint.group,
-        selectedCalibrationPoint.label,
-        event.clientX,
-        event.clientY
-    );
-}, true);
-
-function updateCalibrationPointDuringMove(event) {
-    if (!activeCalibrationPointDrag) return;
-    storeCalibrationPointFromScreen(
-        activeCalibrationPointDrag.group,
-        activeCalibrationPointDrag.label,
-        event.clientX,
-        event.clientY
-    );
-    renderCalibrationPoints();
-}
-
-function finishCalibrationPointMove() {
-    if (!activeCalibrationPointDrag) return;
-    activeCalibrationPointDrag = null;
-    activeCalibrationPointMove = null;
-    renderCalibrationPoints();
-}
-
-function calibrationEventIsInsidePanel(event) {
-    return event.target instanceof Element && Boolean(event.target.closest("#mapCalibrationPanel"));
-}
-
-function isActiveCalibrationDragTarget(event) {
-    if (!(event.target instanceof Element)) return false;
-    if (calibrationPlanMoveMode && event.target.closest("#calibrationPlan")) return true;
-    return Boolean(activeCalibrationPointMove && event.target.closest(
-        '.calibrationPointMarker[data-calibration-group="' + activeCalibrationPointMove.group + '"][data-calibration-label="' + activeCalibrationPointMove.label + '"]'
-    ));
-}
-
-function updateCalibrationAim(event) {
-    const aim = document.getElementById("calibrationAim");
-    const isOverMap = event.target instanceof Element && Boolean(event.target.closest("#map-container"));
-    if (!selectedCalibrationPoint || !isOverMap) {
-        aim.style.display = "none";
-        return;
-    }
-    aim.className = selectedCalibrationPoint.group;
-    aim.style.left = event.clientX + "px";
-    aim.style.top = event.clientY + "px";
-    aim.style.display = "block";
-}
-
-// The calibration panel is non-modal visually, so capture events to freeze the
-// application behind it while keeping its controls and explicit calibration
-// interactions available.
-["mousedown", "mouseup", "mousemove", "click", "auxclick", "dblclick", "wheel", "pointerdown",
- "pointerup", "pointermove", "pointercancel", "touchstart", "touchmove", "touchend",
- "touchcancel", "contextmenu", "keydown", "keyup", "input", "change", "submit",
- "dragstart", "dragover", "drop", "selectstart", "focusin"]
-    .forEach(function(type) {
-        document.addEventListener(type, function(event) {
-            if (!mapCalibrationIsOpen) return;
-
-            const insidePanel = calibrationEventIsInsidePanel(event) ||
-                calibrationEventIsOnAllowedUi(event);
-            const onMap = calibrationEventIsOnMap(event);
-            const mapPanInProgress = dragging === true;
-            const isMouseMove = event.type === "mousemove" || event.type === "pointermove";
-            const isMouseUp = event.type === "mouseup" || event.type === "pointerup" ||
-                event.type === "pointercancel" || event.type === "touchend" || event.type === "touchcancel";
-
-            if (isMouseMove) {
-                if (calibrationPlanDragging) {
-                    calibrationOffsetX = calibrationPlanDragOffsetX +
-                        (event.clientX - calibrationPlanDragStartX) / scale;
-                    calibrationOffsetY = calibrationPlanDragOffsetY +
-                        (event.clientY - calibrationPlanDragStartY) / scale;
-                    updateCalibrationPlanTransform();
-                }
-                updateCalibrationPointDuringMove(event);
-                updateCalibrationAim(event);
-                if (calibrationPlanDragging || activeCalibrationPointDrag ||
-                    (!insidePanel && !onMap && !mapPanInProgress)) {
-                    event.stopImmediatePropagation();
-                }
-                return;
-            }
-
-            if (isMouseUp) {
-                const wasPlanDragging = calibrationPlanDragging;
-                const wasPointDragging = Boolean(activeCalibrationPointDrag);
-                calibrationPlanDragging = false;
-                if (wasPlanDragging) {
-                    const image = document.getElementById("calibrationPlan");
-                    if (image && calibrationPlanMoveMode) image.style.cursor = "grab";
-                }
-                finishCalibrationPointMove();
-                if (wasPlanDragging || wasPointDragging ||
-                    (!insidePanel && !onMap && !mapPanInProgress)) {
-                    event.preventDefault();
-                    event.stopImmediatePropagation();
-                }
-                return;
-            }
-
-            if (insidePanel) return;
-
-            if ((event.type === "mousedown" || event.type === "pointerdown") &&
-                isActiveCalibrationDragTarget(event)) {
-                return;
-            }
-
-            // La carte reste pleinement interactive (zoom, panoramique, fond).
-            // Les marqueurs sont déjà neutralisés en CSS (pointer-events: none).
-            if (onMap) return;
-
-            if (event.type === "touchmove" || event.type === "wheel" ||
-                event.type === "click" || event.type === "dblclick" ||
-                event.type === "contextmenu" || event.type === "keydown" ||
-                event.type === "keyup" || event.type === "submit" ||
-                event.type === "dragstart" || event.type === "dragover" ||
-                event.type === "drop" || event.type === "selectstart" ||
-                event.type === "auxclick") {
-                event.preventDefault();
-            }
-            event.stopImmediatePropagation();
-        }, { capture: true, passive: false });
-    });
-
-function updateCalibrationPlanTransform() {
-    const image = document.getElementById("calibrationPlan");
-    if (!image) {
-        return;
-    }
-
-    image.style.transformOrigin = "0 0";
-    image.style.transform =
-        `translate(${calibrationOffsetX}px, ${calibrationOffsetY}px) scale(${calibrationScale})`;
-    renderCalibrationPoints();
-}
-
-function setCalibrationPlanMoveMode(enabled) {
-    calibrationPlanMoveMode = Boolean(
-        enabled && document.getElementById("calibrationPlan")
-    );
-
-    const image = document.getElementById("calibrationPlan");
-    const button = document.getElementById("moveCalibrationPlanButton");
-    if (image) {
-        image.style.pointerEvents = calibrationPlanMoveMode ? "auto" : "none";
-        image.classList.toggle("movable", calibrationPlanMoveMode);
-        image.style.cursor = calibrationPlanMoveMode ? "grab" : "default";
-    }
-    if (button) {
-        button.textContent = calibrationPlanMoveMode
-            ? "✋ Arrêter le déplacement"
-            : "✋ Déplacer le plan";
-        button.setAttribute("aria-pressed", String(calibrationPlanMoveMode));
-    }
-
-    if (!calibrationPlanMoveMode) {
-        calibrationPlanDragging = false;
-    }
-}
-
-function updateCalibrationScale() {
-    const scaleControl = document.getElementById("calibrationScale");
-    calibrationScale = Number(scaleControl.value) / 100;
-    document.getElementById("calibrationScaleValidationMessage").textContent = "";
-    document.getElementById("calibrationScaleLabel").textContent =
-        "Taille du plan : " + scaleControl.value + " %";
-    updateCalibrationPlanTransform();
-    updateCalibrationScaleActionButtons();
-}
-
-function updateCalibrationScaleResult() {
-    const pairs = [
-        ["A", "B"], ["A", "C"], ["A", "D"],
-        ["B", "C"], ["B", "D"], ["C", "D"]
-    ];
-    const list = document.getElementById("calibrationScaleMeasurements");
-    const validMeasurements = [];
-    list.replaceChildren();
-
-    pairs.forEach(function(pair) {
-        const first = calibrationPoints[pair[0]];
-        const second = calibrationPoints[pair[1]];
-        const item = document.createElement("li");
-        const pointsReady = [first.referenceX, first.referenceY,
-            second.referenceX, second.referenceY,
-            first.calibrationX, first.calibrationY,
-            second.calibrationX, second.calibrationY]
-            .every(Number.isFinite);
-
-        if (!pointsReady) {
-            item.textContent = pair.join("-") + " : — (points à placer)";
-        } else {
-            const referenceDistance = Math.hypot(
-                first.referenceX - second.referenceX,
-                first.referenceY - second.referenceY
-            );
-            const webpDistance = Math.hypot(
-                first.calibrationX - second.calibrationX,
-                first.calibrationY - second.calibrationY
-            );
-
-            if (!Number.isFinite(referenceDistance) ||
-                !Number.isFinite(webpDistance) ||
-                referenceDistance <= 0 || webpDistance <= 0) {
-                item.textContent = pair.join("-") + " : — (distance nulle)";
-            } else {
-                const measurement = referenceDistance / webpDistance;
-                if (Number.isFinite(measurement) && measurement > 0) {
-                    validMeasurements.push(measurement);
-                    item.textContent = pair.join("-") + " : " +
-                        measurement.toFixed(4).replace(".", ",");
-                } else {
-                    item.textContent = pair.join("-") + " : — (mesure invalide)";
-                }
-            }
-        }
-        list.appendChild(item);
-    });
-
-    const resultStatus = document.getElementById("calibrationScaleResultStatus");
-    const canCalculate = validMeasurements.length === pairs.length;
-    calculatedCalibrationScale = null;
-
-    if (!canCalculate) {
-        resultStatus.textContent = "Placez les quatre paires de points distinctes pour calculer l'échelle.";
-        document.getElementById("calibrationScaleResultValue").textContent =
-            "Échelle calculée : —";
-        document.getElementById("calibrationScaleResultPercent").textContent =
-            "Échelle en pourcentage : —";
-        document.getElementById("calibrationScaleResultSpread").textContent =
-            "Écart entre les mesures : —";
-        updateCalibrationScaleActionButtons();
-        return;
-    }
-
-    const orderedMeasurements = validMeasurements.slice().sort(function(a, b) {
-        return a - b;
-    });
-    const middleMeasurements = orderedMeasurements.slice(1, -1);
-    calculatedCalibrationScale = middleMeasurements.reduce(function(total, value) {
-        return total + value;
-    }, 0) / middleMeasurements.length;
-    const median = (orderedMeasurements[2] + orderedMeasurements[3]) / 2;
-    const spreadPercent = median > 0
-        ? (orderedMeasurements[5] - orderedMeasurements[0]) / median * 100
-        : 0;
-
-    resultStatus.textContent =
-        "Moyenne tronquée des 4 mesures centrales. Écart = étendue / médiane.";
-    document.getElementById("calibrationScaleResultValue").textContent =
-        "Échelle calculée : " + calculatedCalibrationScale.toFixed(4).replace(".", ",");
-    document.getElementById("calibrationScaleResultPercent").textContent =
-        "Échelle en pourcentage : " +
-        (calculatedCalibrationScale * 100).toFixed(2).replace(".", ",") + " %";
-    document.getElementById("calibrationScaleResultSpread").textContent =
-        "Écart entre les mesures : " + spreadPercent.toFixed(2).replace(".", ",") + " %";
-    updateCalibrationScaleActionButtons();
-}
-
-function updateCalibrationScaleActionButtons() {
-    document.getElementById("validateCalibrationScaleButton").disabled =
-        !Number.isFinite(calculatedCalibrationScale) ||
-        calculatedCalibrationScale <= 0 ||
-        !document.getElementById("calibrationPlan");
-}
-
-function validateCalibrationScale() {
-    if (!Number.isFinite(calculatedCalibrationScale) ||
-        calculatedCalibrationScale <= 0 ||
-        !document.getElementById("calibrationPlan")) {
-        return;
-    }
-
-    // Recalage final : échelle uniforme calculée + position X/Y qui superpose A′B′C′D′ sur ABCD.
-    const recalculatedOffset = computeCalibrationOffsetForScale(calculatedCalibrationScale);
-    if (!recalculatedOffset) {
-        return;
-    }
-
-    calibrationScale = calculatedCalibrationScale;
-    calibrationOffsetX = recalculatedOffset.x;
-    calibrationOffsetY = recalculatedOffset.y;
-
-    const scaleControl = document.getElementById("calibrationScale");
-    const percentage = calibrationScale * 100;
-    if (percentage < Number(scaleControl.min)) {
-        scaleControl.min = String(Math.floor(percentage));
-    }
-    if (percentage > Number(scaleControl.max)) {
-        scaleControl.max = String(Math.ceil(percentage));
-    }
-    scaleControl.step = "any";
-    scaleControl.value = String(percentage);
-    document.getElementById("calibrationScaleLabel").textContent =
-        "Taille du plan : " + percentage.toFixed(2).replace(".", ",") + " %";
-    updateCalibrationPlanTransform();
-
-    document.getElementById("calibrationScaleValidationMessage").textContent =
-        "✅ Échelle validée : " + calibrationScale.toFixed(4) + "×";
-
-    // Calibration terminée : les 8 points disparaissent (leurs coordonnées restent en mémoire).
-    selectedCalibrationPoint = null;
-    activeCalibrationPointMove = null;
-    activeCalibrationPointDrag = null;
-    calibrationPlacementSequenceActive = false;
-    document.body.classList.remove("calibration-placement-active");
-    document.getElementById("calibrationAim").style.display = "none";
-    calibrationPointsVisible = false;
-    renderCalibrationPoints();
-    updateCalibrationScaleActionButtons();
-}
-
-function clearCalibrationScalePreviewState() {
-    const scaleControl = document.getElementById("calibrationScale");
-    scaleControl.min = "25";
-    scaleControl.max = "200";
-    scaleControl.step = "1";
-    document.getElementById("calibrationScaleValidationMessage").textContent = "";
-    updateCalibrationScaleActionButtons();
-}
-
-function loadCalibrationPlan() {
-    const input = document.getElementById("calibrationPlanFile");
-    const file = input && input.files ? input.files[0] : null;
-    if (!file) {
-        return;
-    }
-
-    if (
-        !file.name.toLowerCase().endsWith(".webp") ||
-        (file.type && file.type !== "image/webp")
-    ) {
-        calibrationPlanLoadVersion++;
-        if (pendingCalibrationPlanObjectUrl) {
-            URL.revokeObjectURL(pendingCalibrationPlanObjectUrl);
-            pendingCalibrationPlanObjectUrl = null;
-        }
-        input.value = "";
-        return;
-    }
-
-    if (pendingCalibrationPlanObjectUrl) {
-        URL.revokeObjectURL(pendingCalibrationPlanObjectUrl);
-    }
-
-    const loadVersion = ++calibrationPlanLoadVersion;
-    const objectUrl = URL.createObjectURL(file);
-    pendingCalibrationPlanObjectUrl = objectUrl;
-    const image = document.createElement("img");
-    image.id = "calibrationPlan";
-    image.alt = "";
-    image.setAttribute("aria-hidden", "true");
-    image.draggable = false;
-    image.style.opacity =
-        Number(document.getElementById("calibrationOpacity").value) / 100;
-
-    image.onload = function() {
-        if (loadVersion !== calibrationPlanLoadVersion) {
-            URL.revokeObjectURL(objectUrl);
-            return;
-        }
-
-        image.style.opacity =
-            Number(document.getElementById("calibrationOpacity").value) / 100;
-        const currentImage = document.getElementById("calibrationPlan");
-        if (currentImage) {
-            currentImage.remove();
-        }
-
-        map.insertBefore(image, markers);
-        calibrationOffsetX = 0;
-        calibrationOffsetY = 0;
-        calibrationScale = 1;
-        clearCalibrationScalePreviewState();
-        document.getElementById("calibrationScale").value = "100";
-        document.getElementById("calibrationScaleLabel").textContent =
-            "Taille du plan : 100 %";
-        updateCalibrationPlanTransform();
-        setCalibrationPlanMoveMode(false);
-        image.addEventListener("mousedown", function(event) {
-            if (!calibrationPlanMoveMode || event.button !== 0) {
-                return;
-            }
-
-            event.preventDefault();
-            event.stopPropagation();
-            calibrationPlanDragging = true;
-            calibrationPlanDragStartX = event.clientX;
-            calibrationPlanDragStartY = event.clientY;
-            calibrationPlanDragOffsetX = calibrationOffsetX;
-            calibrationPlanDragOffsetY = calibrationOffsetY;
-            image.style.cursor = "grabbing";
-        });
-        if (calibrationPlanObjectUrl) {
-            URL.revokeObjectURL(calibrationPlanObjectUrl);
-        }
-        calibrationPlanObjectUrl = objectUrl;
-        pendingCalibrationPlanObjectUrl = null;
-        document.getElementById("calibrationScale").disabled = false;
-        document.querySelectorAll('[data-calibration-group="webp"]')
-            .forEach(function(button) {
-                button.disabled = false;
-            });
-        document.getElementById("toggleCalibrationPlanButton").disabled = false;
-        document.getElementById("removeCalibrationPlanButton").disabled = false;
-    };
-
-    image.onerror = function() {
-        URL.revokeObjectURL(objectUrl);
-        if (loadVersion === calibrationPlanLoadVersion) {
-            pendingCalibrationPlanObjectUrl = null;
-            input.value = "";
-        }
-    };
-
-    image.src = objectUrl;
-}
-
-function removeCalibrationPlan() {
-    calibrationPlanLoadVersion++;
-    setCalibrationPlanMoveMode(false);
-    const image = document.getElementById("calibrationPlan");
-    if (image) {
-        image.remove();
-    }
-
-    if (pendingCalibrationPlanObjectUrl) {
-        URL.revokeObjectURL(pendingCalibrationPlanObjectUrl);
-        pendingCalibrationPlanObjectUrl = null;
-    }
-    if (calibrationPlanObjectUrl) {
-        URL.revokeObjectURL(calibrationPlanObjectUrl);
-        calibrationPlanObjectUrl = null;
-    }
-
-    document.getElementById("calibrationPlanFile").value = "";
-    document.getElementById("calibrationOpacity").value = "50";
-    document.getElementById("calibrationOpacityLabel").textContent =
-        "Transparence : 50 %";
-    document.getElementById("calibrationScale").value = "100";
-    document.getElementById("calibrationScale").disabled = true;
-    document.getElementById("calibrationScaleLabel").textContent =
-        "Taille du plan : 100 %";
-    calibrationOffsetX = 0;
-    calibrationOffsetY = 0;
-    calibrationScale = 1;
-    clearCalibrationScalePreviewState();
-    document.querySelectorAll('[data-calibration-group="webp"]')
-        .forEach(function(button) {
-            button.disabled = true;
-        });
-    document.getElementById("toggleCalibrationPlanButton").disabled = true;
-    document.getElementById("removeCalibrationPlanButton").disabled = true;
-    updateCalibrationPointStatus();
-    updateCalibrationScaleResult();
-}
-
-function toggleCalibrationPlan() {
-    const image = document.getElementById("calibrationPlan");
-    if (!image) {
-        return;
-    }
-
-    image.style.display =
-        image.style.display === "none" ? "block" : "none";
-    if (image.style.display === "none") {
-        setCalibrationPlanMoveMode(false);
-    }
-}
-
-function updateCalibrationOpacity() {
-    const opacityControl = document.getElementById("calibrationOpacity");
-    const value = Number(opacityControl.value);
-    document.getElementById("calibrationOpacityLabel").textContent =
-        "Transparence : " + value + " %";
-
-    const image = document.getElementById("calibrationPlan");
-    if (image) {
-        image.style.opacity = value / 100;
-    }
-}
-
-window.addEventListener("mousemove", function(event) {
-    if (!calibrationPlanDragging) {
-        return;
-    }
-
-    // map is scaled by the main camera; convert screen movement back to map units.
-    calibrationOffsetX = calibrationPlanDragOffsetX +
-        (event.clientX - calibrationPlanDragStartX) / scale;
-    calibrationOffsetY = calibrationPlanDragOffsetY +
-        (event.clientY - calibrationPlanDragStartY) / scale;
-    updateCalibrationPlanTransform();
-});
-
-window.addEventListener("mouseup", function() {
-    if (!calibrationPlanDragging) {
-        return;
-    }
-
-    calibrationPlanDragging = false;
-    const image = document.getElementById("calibrationPlan");
-    if (image && calibrationPlanMoveMode) {
-        image.style.cursor = "grab";
-    }
-});
-
-
 async function updateLoginStatus() {
 
     const { data } =
@@ -2371,19 +1978,24 @@ async function updateLoginStatus() {
         const adminCheck = await supabaseClient.rpc("est_admin_nomenclature");
         canManagePlantNameProposals = !adminCheck.error && adminCheck.data === true;
     }
-    document.getElementById("proposePlantNameModificationButton").style.display = loggedIn ? "none" : "flex";
-    if (loggedIn) cancelPlantNameProposalMode();
+    const adminMode = loggedIn && canManagePlantNameProposals;
+    const gameHeaderControls = document.getElementById("gameHeaderControls");
+    if (gameHeaderControls) gameHeaderControls.style.display = adminMode ? "none" : "";
+    document.getElementById("proposePlantNameModificationButton").style.display = adminMode ? "none" : "flex";
+    document.getElementById("deletePlantMenuAction").style.display = adminMode ? "none" : "inline-block";
+    if (adminMode) cancelPlantNameProposalMode();
 
-const roleChanged = editMode !== loggedIn;
-editMode = loggedIn;
+const roleChanged = editMode !== adminMode;
+editMode = adminMode;
+document.getElementById("adminAccessControls").classList.toggle("is-admin-mode", adminMode);
 if (roleChanged) {
     await loadPendingDeletionProposals();
 }
-if (loggedIn && proposingPlantDeletion) {
+if (adminMode && proposingPlantDeletion) {
     cancelPlantDeletionSelection();
 }
 
-if (!loggedIn && pendingPlantDuplicate) {
+if (!adminMode && pendingPlantDuplicate) {
     discardPendingPlantDuplicate();
 }
 
@@ -2391,12 +2003,12 @@ const duplicatePlantButton =
     document.getElementById("duplicatePlantButton");
 if (duplicatePlantButton) {
     duplicatePlantButton.style.display =
-        loggedIn && !pendingPlantDuplicate
+        adminMode && !pendingPlantDuplicate
             ? "inline-block"
             : "none";
 }
 
-if (loggedIn) {
+if (adminMode) {
     addingTerrainPlant = false;
     setPlantAddCursorMode(false);
     container.style.cursor = "grab";
@@ -2423,13 +2035,10 @@ if (loggedIn) {
 
     applyPlantDecisionMarkerStyle(marker);
 
-    marker.style.border = editMode
-        ? "2px solid black"
-        : "1px solid black";
+    marker.style.border = "1px solid black";
 
     if (marker.textContent === "★") {
-        marker.style.fontSize =
-            editMode ? "16px" : "14px";
+        marker.style.fontSize = "14px";
     }
 
     marker.style.cursor =
@@ -2443,30 +2052,17 @@ if (loggedIn) {
         loggedIn ? "none" : "inline-block";
 
     document.getElementById("addTerrainButton").style.display =
-    loggedIn ? "none" : "inline-block";
+    "inline-block";
 
 
     document.getElementById(
         "logoutButton"
     ).style.display =
         loggedIn ? "inline-block" : "none";
-
-    const mapCalibrationButton =
-        document.getElementById("mapCalibrationButton");
-    if (mapCalibrationButton) {
-        mapCalibrationButton.style.display =
-            editMode ? "inline-block" : "none";
-    }
-
-    if (!editMode) {
-        closeMapCalibration();
-    }
-
-
 document.getElementById(
     "adminStatus"
 ).textContent = "";
-    if (!loggedIn) {
+    if (!adminMode) {
 
         document.querySelectorAll(
             ".terrain-marker-new[data-proposal-id]"
@@ -2500,7 +2096,7 @@ let proposingPlantDeletion = false;
 let mobilePlantDeletionTargeting = false;
 let mobilePlantNameProposalTargeting = false;
 let pendingDeletionByPlant = new Map();
-let refusedDeletionByPlant = new Set();
+let pendingNameModificationsByPlant = new Set();
 let plantNameProposalsByPlant = new Map();
 let desktopToolbarAction = null;
 let activePcPlacePointHandler = null;
@@ -2511,22 +2107,20 @@ let canManagePlantNameProposals = false;
 function getPlantDecisionState(plantId) {
     const key = String(plantId);
     const nameProposals = plantNameProposalsByPlant.get(key) || [];
-    const hasPending = pendingDeletionByPlant.has(key) || nameProposals.some(function(proposal) {
-        return proposal.statut === "en_attente" || proposal.statut === "conflit";
-    });
-    if (hasPending) return "pending";
-    const hasRefused = refusedDeletionByPlant.has(key) || nameProposals.some(function(proposal) {
-        return proposal.statut === "refusee";
-    });
-    return hasRefused ? "refused" : "normal";
+    const hasPending = pendingDeletionByPlant.has(key) ||
+        pendingNameModificationsByPlant.has(key) ||
+        nameProposals.some(function(proposal) {
+            return proposal.statut === "en_attente" || proposal.statut === "conflit";
+        });
+    return hasPending ? "pending" : "normal";
 }
 
 function applyPlantDecisionMarkerStyle(marker) {
-    const state = editMode
-        ? getPlantDecisionState(marker.dataset.id)
-        : "normal";
+    const state = getPlantDecisionState(marker.dataset.id);
+    const isPending = state === "pending";
     marker.dataset.proposalReviewState = state;
-    marker.style.background = state === "pending"
+    marker.classList.toggle("proposal-pending-marker", isPending);
+    marker.style.background = isPending
         ? "#e53935"
         : "rgba(76, 175, 80, 0.55)";
 }
@@ -2569,7 +2163,7 @@ function cancelPlantNameProposalMode() {
     if (wasMobileTargeting) {
         document.getElementById("terrainAddCrosshair").style.display = "none";
         document.getElementById("mobileDeletionSelectionPanel").style.display = "none";
-        document.getElementById("mobileDeletionSelectionTitle").textContent = "🗑️ Proposer la suppression";
+        document.getElementById("mobileDeletionSelectionTitle").textContent = "Proposer une suppression";
         document.getElementById("mobileDeletionSelectionStatus").textContent =
             "Placez le viseur sur la plante que vous souhaitez proposer à la suppression.";
         document.getElementById("selectMobileDeletionPlantButton").textContent = "✓ Sélectionner cette plante";
@@ -2586,7 +2180,7 @@ function beginPlantNameProposal(plant) {
     document.getElementById("plantNameProposalLatin").value = plant["Nom latin"] || "";
     document.getElementById("plantNameProposalMessage").textContent = "";
     document.getElementById("plantInfo").style.display = "none";
-    document.getElementById("plantNameProposalDialog").style.display = "block";
+    document.getElementById("plantNameProposalDialog").style.display = "flex";
     document.getElementById("plantNameProposalFrench").focus();
 }
 
@@ -2611,12 +2205,12 @@ document.getElementById("proposePlantNameModificationButton").addEventListener("
     if (!isDesktopToolbarContext() && touchSelection) {
         mobilePlantNameProposalTargeting = true;
         document.getElementById("terrainAddCrosshair").style.display = "block";
-        document.getElementById("mobileDeletionSelectionTitle").textContent = "✏️ Proposer une modification";
+        document.getElementById("mobileDeletionSelectionTitle").textContent = "Proposer une modification";
         document.getElementById("mobileDeletionSelectionStatus").textContent = "";
         document.getElementById("selectMobileDeletionPlantButton").textContent = "✓ Sélectionner cette plante";
         document.getElementById("cancelMobileDeletionSelectionButton").textContent = "✕ Annuler";
         applyMobileDeletionPanelAppearance();
-        document.getElementById("mobileDeletionSelectionPanel").style.display = "block";
+        document.getElementById("mobileDeletionSelectionPanel").style.display = "flex";
     }
 });
 
@@ -2656,6 +2250,7 @@ async function submitPlantNameChangeProposal(plant, french, latin) {
         p_nom_latin_propose: latin.trim()
     });
     if (error) throw error;
+    await loadNumbers();
 }
 
 let proposalSentMessageTimeout = null;
@@ -2809,13 +2404,9 @@ async function resolvePlantNameProposal(id, decision) {
 }
 
 function setPlantDeletionCursor(active) {
-    const desktopPointer =
-        window.innerWidth > 600 &&
-        (!window.matchMedia ||
-            window.matchMedia("(pointer: fine)").matches);
+    const desktopPointer = isDesktopToolbarContext();
 
     const showTrashCursor = active && desktopPointer;
-    if (showTrashCursor) setMapActionCursor("delete");
     container.classList.toggle(
         "plant-deletion-cursor",
         showTrashCursor
@@ -2826,12 +2417,9 @@ function setPlantDeletionCursor(active) {
 }
 
 function setPlantAddCursorMode(active) {
-    const desktopPointer =
-        window.innerWidth > 600 &&
-        (!window.matchMedia ||
-            window.matchMedia("(pointer: fine)").matches);
+    updatePlanGrid();
+    const desktopPointer = isDesktopToolbarContext();
 
-    if (active && desktopPointer) setMapActionCursor("add");
     container.classList.toggle(
         "plant-add-cursor-active",
         active && desktopPointer
@@ -2889,6 +2477,28 @@ function cancelPlantDeletionSelection() {
     }
 }
 
+function measureContributionBubble() {
+    const form = document.getElementById("terrainForm");
+    if (!form) return;
+    const probe = form.cloneNode(true);
+    probe.removeAttribute("id");
+    probe.querySelectorAll("[id]").forEach(function(element) { element.removeAttribute("id"); });
+    probe.style.display = "block";
+    probe.style.visibility = "hidden";
+    probe.style.left = "-10000px";
+    probe.style.top = "0";
+    probe.style.bottom = "auto";
+    probe.style.transform = "none";
+    probe.style.lineHeight = getComputedStyle(form).lineHeight;
+    probe.querySelectorAll("input").forEach(function(input) { input.style.lineHeight = "1.2"; });
+    document.body.appendChild(probe);
+    const height = probe.getBoundingClientRect().height;
+    probe.remove();
+    if (height > 0) document.documentElement.style.setProperty("--contribution-bubble-height", height + "px");
+}
+document.addEventListener("DOMContentLoaded", measureContributionBubble);
+window.addEventListener("resize", measureContributionBubble);
+
 function applyMobileDeletionPanelAppearance() {
     const addForm = document.getElementById("terrainForm");
     const panel = document.getElementById("mobileDeletionSelectionPanel");
@@ -2903,6 +2513,8 @@ function applyMobileDeletionPanelAppearance() {
     measurement.style.top = "0";
     measurement.style.bottom = "auto";
     measurement.style.transform = "none";
+    measurement.style.lineHeight = getComputedStyle(addForm).lineHeight;
+    measurement.querySelectorAll("input").forEach(function(input) { input.style.lineHeight = "1.2"; });
     document.body.appendChild(measurement);
 
     const shellStyle = getComputedStyle(measurement);
@@ -2915,11 +2527,12 @@ function applyMobileDeletionPanelAppearance() {
         panel.style.setProperty(property, shellStyle.getPropertyValue(property));
     });
 
-    panel.style.height = "auto";
+    panel.style.height = measurement.getBoundingClientRect().height + "px";
+    panel.style.overflow = "auto";
 
     panel.style.left = "50%";
     panel.style.top = "auto";
-    panel.style.bottom = "60px";
+    panel.style.bottom = "calc(var(--mobile-nav-space, 36px) + 72px)";
     panel.style.transform = "translateX(-50%)";
 
     const addHeading = measurement.firstElementChild;
@@ -2943,15 +2556,17 @@ function applyMobileDeletionPanelAppearance() {
             );
         });
     deletionText.style.textAlign = "center";
-    deletionText.style.margin = "0 0 8px";
+    deletionText.style.margin = "0 0 5px";
 
     const addActions = measurement.lastElementChild;
     const deletionActions =
         document.getElementById("mobileDeletionSelectionActions");
     deletionActions.style.cssText = addActions.style.cssText;
-    deletionActions.style.flexDirection = "column";
+    deletionActions.style.flexDirection = "row";
+    deletionActions.style.flexWrap = "wrap";
+    deletionActions.style.justifyContent = "center";
     deletionActions.style.alignItems = "center";
-    deletionActions.style.gap = "8px";
+    deletionActions.style.gap = "6px";
     const addButtons = measurement.querySelectorAll("button");
     document.querySelectorAll(
         "#mobileDeletionSelectionActions button"
@@ -2991,7 +2606,7 @@ function selectPlantUnderMobileDeletionCrosshair() {
         mobilePlantNameProposalTargeting = false;
         document.getElementById("mobileDeletionSelectionPanel").style.display = "none";
         document.getElementById("terrainAddCrosshair").style.display = "none";
-        document.getElementById("mobileDeletionSelectionTitle").textContent = "🗑️ Proposer la suppression";
+        document.getElementById("mobileDeletionSelectionTitle").textContent = "Proposer une suppression";
         document.getElementById("mobileDeletionSelectionStatus").textContent =
             "Placez le viseur sur la plante que vous souhaitez proposer à la suppression.";
         document.getElementById("selectMobileDeletionPlantButton").textContent = "✓ Sélectionner cette plante";
@@ -3043,11 +2658,13 @@ function setProposalMenuOpen(isOpen) {
 }
 
 function isDesktopToolbarContext() {
+    if (window.NomenclatureDesktopLayout?.matches) return true;
     return window.innerWidth > 600 &&
         (!window.matchMedia || window.matchMedia("(pointer: fine)").matches);
 }
 
 function isMobileToolbarContext() {
+    if (window.NomenclatureDesktopLayout?.matches) return false;
     return window.innerWidth <= 600 || Boolean(
         window.matchMedia && window.matchMedia("(pointer: coarse)").matches
     );
@@ -3155,19 +2772,16 @@ function prepareDesktopToolbarAction(action) {
     return true;
 }
 
-proposalMenuToggle.addEventListener(
-    "click",
-    function() {
-        if (isDesktopToolbarContext() && hasActiveDesktopToolbarAction()) {
-            cancelDesktopToolbarAction();
-            setProposalMenuOpen(true);
-            return;
-        }
-        const isOpen =
-            proposalMenu.style.display === "block";
-        setProposalMenuOpen(!isOpen);
+function toggleContributionMenu() {
+    if (hasActiveDesktopToolbarAction()) {
+        if (isMobileToolbarContext()) cancelMobileToolbarAction();
+        cancelDesktopToolbarAction();
+        setProposalMenuOpen(true);
+        return;
     }
-);
+    setProposalMenuOpen(proposalMenu.style.display !== "block");
+}
+proposalMenuToggle.addEventListener("click", toggleContributionMenu);
 
 document.getElementById("addPlantMenuAction").addEventListener(
     "click",
@@ -3175,9 +2789,8 @@ document.getElementById("addPlantMenuAction").addEventListener(
         if (!prepareMobileToolbarAction("add")) return;
         if (isDesktopToolbarContext()) {
             if (!prepareDesktopToolbarAction("add")) return;
-        } else {
-            setProposalMenuOpen(false);
         }
+        setProposalMenuOpen(false);
         cancelPlantNameProposalMode();
         if (proposingPlantDeletion) {
             cancelPlantDeletionSelection();
@@ -3195,9 +2808,8 @@ document.getElementById("deletePlantMenuAction").addEventListener(
         if (!prepareMobileToolbarAction("delete")) return;
         if (isDesktopToolbarContext()) {
             if (!prepareDesktopToolbarAction("delete")) return;
-        } else {
-            setProposalMenuOpen(false);
         }
+        setProposalMenuOpen(false);
         cancelPlantNameProposalMode();
         addingTerrainPlant = false;
         setPlantAddCursorMode(false);
@@ -3209,16 +2821,16 @@ document.getElementById("deletePlantMenuAction").addEventListener(
             terrainDraft.remove();
         }
         proposingPlantDeletion = true;
-        const touchSelection =
+        const touchSelection = !isDesktopToolbarContext() && (
             (window.matchMedia &&
                 window.matchMedia("(pointer: coarse)").matches) ||
-            window.innerWidth <= 600;
+            window.innerWidth <= 600);
         if (touchSelection) {
             mobilePlantDeletionTargeting = true;
             document.getElementById("terrainAddCrosshair").style.display = "block";
             document.getElementById("mobileDeletionSelectionStatus").textContent = "";
             applyMobileDeletionPanelAppearance();
-            document.getElementById("mobileDeletionSelectionPanel").style.display = "block";
+            document.getElementById("mobileDeletionSelectionPanel").style.display = "flex";
         }
         setPlantDeletionCursor(true);
     }
@@ -3331,7 +2943,7 @@ function startAddingTerrainPlant() {
 
         form.style.left = "50%";
         form.style.top = "auto";
-        form.style.bottom = "60px";
+        form.style.bottom = "calc(var(--mobile-nav-space, 36px) + 72px)";
         form.style.transform = "translateX(-50%)";
 
         document.getElementById(
@@ -3349,22 +2961,18 @@ function startAddingTerrainPlant() {
         document.getElementById("terrainAddCrosshair");
 
     crosshair.style.display = "none";
-    container.style.cursor = "none";
+    container.style.cursor = "crosshair";
 
 function placePoint(event) {
 
-    if (!addingTerrainPlant || editMode) {
+    if (!addingTerrainPlant) {
         return;
     }
 
     const rect =
         container.getBoundingClientRect();
 
-        const x =
-            (event.clientX - rect.left - offsetX) / scale;
-
-        const y =
-            (event.clientY - rect.top - offsetY) / scale;
+        const { x, y } = mapPointFromClient(event.clientX, event.clientY);
 
         const point =
             document.createElement("div");
@@ -3466,7 +3074,7 @@ setTimeout(function() {
         "50%";
 
     form.style.top =
-        "50%";
+        "calc(50% - 12px)";
 
     form.style.transform =
         "translate(-50%, -50%)";
@@ -3495,6 +3103,8 @@ let scale = 1;
 let offsetX = 0;
 
 let offsetY = 0;
+let mapRotation = 0;
+let distanceMeasurement = null;
 
 
 let dragging = false;
@@ -3521,31 +3131,305 @@ const plan =
 
 const markers =
     document.getElementById("markers");
+const mapGeometry = NomenclatureMapGeometry;
+function currentMapView() {
+    return { x: offsetX, y: offsetY, scale: scale, rotation: mapRotation };
+}
+function setMapView(view) {
+    offsetX = view.x;
+    offsetY = view.y;
+    scale = view.scale;
+    mapRotation = view.rotation;
+}
+function mapPointFromClient(x, y) {
+    const rect = container.getBoundingClientRect();
+    return mapGeometry.unproject({ x: x - rect.left, y: y - rect.top }, currentMapView());
+}
+function centerMapOnWorld(x, y, screenX, screenY) {
+    setMapView(mapGeometry.anchoredView({ x: x, y: y }, { x: screenX, y: screenY }, scale, mapRotation));
+}
+const mapCompass = document.getElementById("mapCompass");
+let compassGesture = null;
+function rotateMapTo(rotation) {
+    const rect = container.getBoundingClientRect();
+    const center = { x: rect.width / 2, y: rect.height / 2 };
+    const world = mapGeometry.unproject(center, currentMapView());
+    setMapView(mapGeometry.anchoredView(world, center, scale, rotation));
+    updateMap();
+}
+function compassPointerAngle(event, center) {
+    const dx = event.clientX - center.x, dy = event.clientY - center.y;
+    return Math.hypot(dx, dy) < 10 ? null : Math.atan2(dy, dx);
+}
+function moveCompassGesture(event) {
+    const gesture = compassGesture;
+    if (!gesture || event.pointerId !== gesture.id) return;
+    const angle = compassPointerAngle(event, gesture.center);
+    if (angle === null) {
+        gesture.lastAngle = null;
+        return;
+    }
+    if (gesture.lastAngle === null) {
+        gesture.lastAngle = angle;
+        return;
+    }
+    gesture.delta += mapGeometry.angleDelta(angle, gesture.lastAngle);
+    gesture.lastAngle = angle;
+    const travel = Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY);
+    if (!gesture.active && Math.abs(gesture.delta) >= 0.12 && travel >= 8) gesture.active = true;
+    if (gesture.active) rotateMapTo(gesture.rotation + gesture.delta);
+}
+mapCompass.addEventListener("pointerdown", function(event) {
+    if (compassGesture || !event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const rect = mapCompass.getBoundingClientRect();
+    const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    compassGesture = { id: event.pointerId, center: center, startX: event.clientX, startY: event.clientY,
+        lastAngle: compassPointerAngle(event, center), rotation: mapRotation, delta: 0, active: false };
+    mapCompass.setPointerCapture(event.pointerId);
+});
+mapCompass.addEventListener("pointermove", function(event) {
+    if (!compassGesture || event.pointerId !== compassGesture.id) return;
+    event.preventDefault();
+    event.stopPropagation();
+    moveCompassGesture(event);
+});
+mapCompass.addEventListener("pointerup", function(event) {
+    if (!compassGesture || event.pointerId !== compassGesture.id) return;
+    event.preventDefault();
+    event.stopPropagation();
+    moveCompassGesture(event);
+    const wasRotation = compassGesture.active;
+    compassGesture = null;
+    if (!wasRotation) rotateMapTo(0);
+});
+["pointercancel", "lostpointercapture"].forEach(function(type) {
+    mapCompass.addEventListener(type, function(event) {
+        if (compassGesture && compassGesture.id === event.pointerId) compassGesture = null;
+    });
+});
+["mousedown", "touchstart", "touchmove", "touchend", "touchcancel"].forEach(function(type) {
+    mapCompass.addEventListener(type, function(event) { event.stopPropagation(); });
+});
+mapCompass.addEventListener("click", function(event) {
+    event.stopPropagation();
+    // Keyboard activation has no pointer gesture.
+    if (event.detail === 0) rotateMapTo(0);
+});
 
-const calibrationPointsLayer =
-    document.getElementById("calibrationPoints");
+let latinNamesButton = null;
+const latinNameOverlay = document.getElementById("latinNameOverlay");
+const latinNameZoomThreshold = 1.5;
+const latinNameMeasureContext = document.createElement("canvas").getContext("2d");
+let latinNamesEnabled = true;
+let latinNameRenderQueued = false;
+const latinNameElements = new Map();
+let latinNameTextLayer = null;
 
-function updateCalibrationPointScreenScale() {
-    const match = map.style.transform.match(
-        /scale\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*\)/i
-    );
-    const viewScale = match ? Number(match[1]) : 1;
-    const inverseScale = viewScale > 0 ? 1 / viewScale : 1;
-    calibrationPointsLayer.style.setProperty(
-        "--calibration-point-screen-factor",
-        String(inverseScale)
-    );
+function queueLatinNameRender() {
+    if (!latinNamesEnabled || latinNameRenderQueued) return;
+    latinNameRenderQueued = true;
+    requestAnimationFrame(renderLatinNameLabels);
 }
 
-const calibrationMapTransformObserver = new MutationObserver(
-    updateCalibrationPointScreenScale
-);
-calibrationMapTransformObserver.observe(map, {
-    attributes: true,
-    attributeFilter: ["style"]
-});
-updateCalibrationPointScreenScale();
+function refreshLatinNamesControl() {
+    if (!latinNamesButton) latinNamesButton = document.getElementById("latinNamesToggleButton");
+    if (!latinNamesButton || !latinNameOverlay) return;
+    const gameActive = document.body.classList.contains("nomenclature-game-active");
+    const zoomAvailable = Number.isFinite(scale) && scale >= latinNameZoomThreshold;
+    const available = zoomAvailable && !gameActive;
 
+    latinNamesButton.style.display = available ? "block" : "none";
+    latinNamesButton.setAttribute("aria-pressed", String(latinNamesEnabled));
+    latinNamesButton.classList.toggle("is-active", latinNamesEnabled);
+    latinNamesButton.textContent = latinNamesEnabled
+        ? "Masquer les noms latins"
+        : "Afficher tous les noms latins";
+
+    if (!latinNamesEnabled || !available) {
+        latinNameRenderQueued = false;
+        latinNameElements.clear();
+        latinNameTextLayer = null;
+        latinNameOverlay.replaceChildren();
+        return;
+    }
+    queueLatinNameRender();
+}
+
+function renderLatinNameLabels() {
+    latinNameRenderQueued = false;
+    if (!latinNamesEnabled || scale < latinNameZoomThreshold ||
+        document.body.classList.contains("nomenclature-game-active")) {
+        refreshLatinNamesControl();
+        return;
+    }
+
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (!width || !height) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const gsmLayout = window.matchMedia
+        ? window.matchMedia("(max-width: 600px), (pointer: coarse)").matches
+        : window.innerWidth <= 600;
+    const fontSize = gsmLayout ? 11.5 : 12;
+    latinNameMeasureContext.font = "600 " + fontSize + "px Arial";
+    const usefulArea = {
+        left: 4,
+        top: 4,
+        right: width - 4,
+        bottom: height - 4
+    };
+    const toContainerRect = function(rect) {
+        return {
+            left: rect.left - containerRect.left,
+            top: rect.top - containerRect.top,
+            right: rect.right - containerRect.left,
+            bottom: rect.bottom - containerRect.top
+        };
+    };
+    const isVisible = function(element) {
+        if (!element) return false;
+        const style = getComputedStyle(element);
+        if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+    };
+    const gameButton = document.getElementById("gameModeButton");
+    const qrButton = document.getElementById("qrShareButton");
+    if (gsmLayout && isVisible(gameButton)) {
+        usefulArea.top = Math.max(usefulArea.top,
+            gameButton.getBoundingClientRect().bottom - containerRect.top + 2);
+    }
+    if (gsmLayout && isVisible(qrButton)) {
+        usefulArea.bottom = Math.min(usefulArea.bottom,
+            qrButton.getBoundingClientRect().top - containerRect.top - 2);
+    }
+
+    const insideUsefulArea = function(box) {
+        return box.left >= usefulArea.left && box.top >= usefulArea.top &&
+            box.right <= usefulArea.right && box.bottom <= usefulArea.bottom;
+    };
+    const plantById = new Map((Array.isArray(allPlants) ? allPlants : []).map(function(plant) {
+        return [String(plant.id), plant];
+    }));
+    const labels = [];
+
+    markers.querySelectorAll(".marker[data-id]").forEach(function(marker) {
+        const markerStyle = getComputedStyle(marker);
+        if (markerStyle.display === "none" || markerStyle.visibility === "hidden") return;
+
+        const markerRect = marker.getBoundingClientRect();
+        if (markerRect.right <= containerRect.left || markerRect.left >= containerRect.right ||
+            markerRect.bottom <= containerRect.top || markerRect.top >= containerRect.bottom) return;
+
+        const plant = plantById.get(String(marker.dataset.id));
+        if (!plant) return;
+        const name = String(plant["Nom latin"] || "").trim() || "/";
+        const worldX = parseFloat(marker.style.left);
+        const worldY = parseFloat(marker.style.top);
+        if (!Number.isFinite(worldX) || !Number.isFinite(worldY)) return;
+
+        const markerBox = toContainerRect(markerRect);
+        const projected = mapGeometry.project({ x: worldX, y: worldY }, currentMapView());
+        const screenX = projected.x;
+        const screenY = projected.y;
+        const entry = {
+            marker: marker,
+            name: name,
+            placement: null
+        };
+
+        if (!gsmLayout) {
+            entry.placement = {
+                x: screenX,
+                y: screenY - 17,
+                anchor: "middle"
+            };
+            labels.push(entry);
+            return;
+        }
+
+        const textWidth = latinNameMeasureContext.measureText(name).width;
+        const x = (markerBox.left + markerBox.right) / 2;
+        const y = markerBox.top - 4;
+        const box = {
+            left: x - textWidth / 2 - 2,
+            top: y - fontSize - 2,
+            right: x + textWidth / 2 + 2,
+            bottom: y + 2
+        };
+        if (!insideUsefulArea(box)) return;
+        entry.placement = { x: x, y: y, anchor: "middle" };
+        labels.push(entry);
+    });
+
+    const svgNamespace = "http://www.w3.org/2000/svg";
+    latinNameOverlay.setAttribute("viewBox", "0 0 " + width + " " + height);
+    latinNameOverlay.setAttribute("width", String(width));
+    latinNameOverlay.setAttribute("height", String(height));
+    if (!latinNameTextLayer) {
+        latinNameTextLayer = document.createElementNS(svgNamespace, "g");
+        latinNameOverlay.replaceChildren(latinNameTextLayer);
+    }
+
+    const activeMarkers = new Set();
+    labels.forEach(function(entry) {
+        if (!entry.placement) return;
+        activeMarkers.add(entry.marker);
+        let text = latinNameElements.get(entry.marker);
+        if (!text) {
+            text = document.createElementNS(svgNamespace, "text");
+            text.setAttribute("class", "latin-name-label");
+            latinNameElements.set(entry.marker, text);
+            latinNameTextLayer.appendChild(text);
+        }
+        if (text.textContent !== entry.name) text.textContent = entry.name;
+        text.setAttribute("x", String(entry.placement.x));
+        text.setAttribute("y", String(entry.placement.y));
+        text.setAttribute("font-size", String(fontSize));
+        text.setAttribute("text-anchor", entry.placement.anchor || "middle");
+    });
+
+    latinNameElements.forEach(function(text, marker) {
+        if (activeMarkers.has(marker)) return;
+        text.remove();
+        latinNameElements.delete(marker);
+    });
+}
+const latinMarkerObserver = new MutationObserver(queueLatinNameRender);
+latinMarkerObserver.observe(markers, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "data-id"] });
+const latinGameObserver = new MutationObserver(refreshLatinNamesControl);
+latinGameObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+const latinPlantInfoObserver = new MutationObserver(queueLatinNameRender);
+const latinPlantInfo = document.getElementById("plantInfo");
+if (latinPlantInfo) latinPlantInfoObserver.observe(latinPlantInfo, { attributes: true, attributeFilter: ["style"] });
+const latinInterfaceObserver = new MutationObserver(queueLatinNameRender);
+document.querySelectorAll(
+    "#toolbar, #gameHeaderControls, #qrShareButton, #plantInfo, #latinNamesToggleButton, " +
+    "#nomenclatureGamePanel, #mobileDeletionSelectionPanel, #terrainForm, #terrainAdminForm, " +
+    "#proposalMenu, #qrOverlay, [role='dialog'], .terrain-dropdown"
+).forEach(function(element) {
+    latinInterfaceObserver.observe(element, {
+        attributes: true,
+        subtree: true,
+        attributeFilter: ["style", "class", "hidden"]
+    });
+});
+window.addEventListener("resize", queueLatinNameRender);
+document.addEventListener("DOMContentLoaded", function() {
+    latinNamesButton = document.getElementById("latinNamesToggleButton");
+    if (!latinNamesButton) return;
+    latinNamesButton.addEventListener("click", function() {
+        latinNamesEnabled = !latinNamesEnabled;
+        refreshLatinNamesControl();
+    });
+    const latinSearchObserver = new MutationObserver(queueLatinNameRender);
+    const latinSearch = document.getElementById("plantSearch");
+    if (latinSearch) latinSearchObserver.observe(latinSearch, { childList: true, subtree: true });
+    refreshLatinNamesControl();
+});
 
 /* =====================================================
    AFFICHAGE
@@ -3563,29 +3447,87 @@ function hidePlantInfo() {
 }
 
 
+function updateMapScale() {
+    const element = document.getElementById("mapScale");
+    if (!element) return;
+    try {
+        const metric = window.NomenclaturePlanMetric;
+        if (!metric || !Number.isFinite(metric.pixelsPerMeter) || metric.pixelsPerMeter <= 0 ||
+            typeof mapGeometry.scaleBar !== "function") {
+            element.hidden = true;
+            return;
+        }
+        const maxWidth = Math.min(90, container.clientWidth - 100);
+        const bar = mapGeometry.scaleBar(metric.pixelsPerMeter, scale, maxWidth);
+        const label = document.getElementById("mapScaleLabel");
+        const line = document.getElementById("mapScaleLine");
+        if (!bar || !label || !line) { element.hidden = true; return; }
+        const text = bar.meters.toLocaleString("fr-BE", { maximumSignificantDigits: 6 }) + " m";
+        label.textContent = text;
+        line.style.width = bar.width + "px";
+        element.setAttribute("aria-label", "Échelle du plan : " + text);
+        element.hidden = false;
+    } catch (error) {
+        // Une échelle indisponible ne doit jamais bloquer l’affichage du plan.
+        element.hidden = true;
+        console.warn("Échelle graphique indisponible :", error);
+    }
+}
+window.addEventListener("nomenclature-plan-metric-changed", updateMapScale);
+window.addEventListener("resize", updateMapScale);
+function updatePlanGrid() {
+    const grid = document.getElementById("planMetricGrid");
+    const legend = document.getElementById("planGridLegend");
+    if (!grid || !legend) return;
+    const metric = window.NomenclaturePlanMetric;
+    const crosshair = document.getElementById("terrainAddCrosshair");
+    const cross = crosshair && crosshair.getBoundingClientRect();
+    const mapRect = container.getBoundingClientRect();
+    // Le viseur est masqué sur ordinateur. Son emplacement CSS initial sert alors de repère.
+    const center = {
+        x: (cross && cross.width ? cross.left + cross.width / 2 : window.innerWidth * .5) - mapRect.left,
+        y: (cross && cross.height ? cross.top + cross.height / 2 : window.innerHeight * .43) - mapRect.top
+    };
+    const layout = window.NomenclaturePlanGrid && NomenclaturePlanGrid.gridLayout(
+        addingTerrainPlant, metric && metric.pixelsPerMeter, scale, center, latinNameZoomThreshold);
+    grid.hidden = legend.hidden = !layout;
+    if (!layout) return;
+    grid.style.backgroundSize = layout.spacing + "px " + layout.spacing + "px";
+    grid.style.backgroundPosition = layout.x + "px " + layout.y + "px";
+    const horizontal = document.getElementById("planGridLegendHorizontal");
+    const vertical = document.getElementById("planGridLegendVertical");
+    horizontal.style.left = (layout.x - layout.spacing / 2) + "px";
+    horizontal.style.top = (layout.y - layout.spacing - 7) + "px";
+    vertical.style.left = (layout.x - layout.spacing - 7) + "px";
+    vertical.style.top = (layout.y - layout.spacing / 2) + "px";
+}
+window.addEventListener("nomenclature-plan-metric-changed", updatePlanGrid);
+window.addEventListener("resize", updatePlanGrid);
+document.addEventListener("DOMContentLoaded", function() {
+    const crosshair = document.getElementById("terrainAddCrosshair");
+    if (crosshair && typeof MutationObserver !== "undefined") {
+        new MutationObserver(updatePlanGrid).observe(crosshair, { attributes: true, attributeFilter: ["style"] });
+    }
+});
 function updateMap() {
 
     hidePlantInfo();
-
-    const calibrationPointLayer =
-        document.getElementById("calibrationPoints");
-    if (calibrationPointLayer) {
-        calibrationPointLayer.style.setProperty(
-            "--calibration-point-counter-scale",
-            Math.min(1, 1.5 / scale)
-        );
-    }
-
-    markers.style.setProperty(
+markers.style.setProperty(
         "--marker-counter-scale",
         Math.min(1, 1.5 / scale)
     );
 
-    map.style.transform =
-        `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
+    map.style.transform = `translate(${offsetX}px, ${offsetY}px) rotate(${mapRotation}rad) scale(${scale})`;
+    map.style.setProperty("--map-counter-rotation", -mapRotation + "rad");
+    mapCompass.style.setProperty("--map-rotation", mapRotation + "rad");
+    updateMapScale();
+    updatePlanGrid();
+    if (distanceMeasurement) distanceMeasurement.viewChanged();
 
-   
-
+    refreshLatinNamesControl();
+    if (document.getElementById("planCalibrationOverlay")?.style.display === "block") {
+        window.dispatchEvent(new Event("nomenclature-map-view-changed"));
+    }
 }
 
     container.addEventListener(
@@ -3688,6 +3630,7 @@ function fitPlanToWindow() {
         windowHeight / planHeight;
 
 
+mapRotation = 0;
 scale = Math.min(scaleX, scaleY);
 
 offsetX = (windowWidth - planWidth * scale) / 2;
@@ -3813,17 +3756,97 @@ let touchStartOffsetX = 0;
 let touchStartOffsetY = 0;
 
 
-let pinchStartDistance = 0;
+let pinchGesture = null;
 
-let pinchStartScale = 1;
+// Le maintien est observé sans empêcher les gestes natifs de la carte.
+if (window.NomenclatureMapDistance) {
+    const overlay = document.getElementById("mapDistanceOverlay");
+    const line = document.getElementById("mapDistanceLine");
+    const arrows = document.getElementById("mapDistanceArrows");
+    const label = document.getElementById("mapDistanceLabel");
+    distanceMeasurement = NomenclatureMapDistance.createHoldMeasure({
+        delay: 500,
+        tolerance: 6,
+        viewKey: function() { return [offsetX, offsetY, scale, mapRotation].map(function(n) { return n.toFixed(6); }).join(","); },
+        hide: function() { overlay.setAttribute("hidden", ""); },
+        show: function(pair) {
+            const metric = window.NomenclaturePlanMetric;
+            if (!metric) return false;
+            const a = mapPointFromClient(pair[0].x, pair[0].y);
+            const b = mapPointFromClient(pair[1].x, pair[1].y);
+            const meters = NomenclatureMapDistance.distanceMeters(a, b, metric.pixelsPerMeter);
+            if (meters === null || meters <= 0) return false;
+            const rect = container.getBoundingClientRect();
+            const x1 = pair[0].x - rect.left, y1 = pair[0].y - rect.top;
+            const x2 = pair[1].x - rect.left, y2 = pair[1].y - rect.top;
+            const length = Math.hypot(x2 - x1, y2 - y1);
+            if (length < 12) return false;
+            const ux = (x2 - x1) / length, uy = (y2 - y1) / length;
+            const headLength = Math.min(8, length / 3);
+            function arrow(x, y, direction) {
+                const bx = x + direction * ux * headLength, by = y + direction * uy * headLength;
+                return "M" + x + " " + y + "L" + (bx - uy * 4) + " " + (by + ux * 4) +
+                    "L" + (bx + uy * 4) + " " + (by - ux * 4) + "Z";
+            }
+            line.setAttribute("x1", x1 + ux * headLength); line.setAttribute("y1", y1 + uy * headLength);
+            line.setAttribute("x2", x2 - ux * headLength); line.setAttribute("y2", y2 - uy * headLength);
+            arrows.setAttribute("d", arrow(x1, y1, 1) + arrow(x2, y2, -1));
+            label.setAttribute("x", (x1 + x2) / 2);
+            label.setAttribute("y", Math.max(16, (y1 + y2) / 2 - 9));
+            label.textContent = meters < 1
+                ? (meters * 100).toLocaleString("fr-BE", { maximumFractionDigits: 1 }) + " cm"
+                : meters.toLocaleString("fr-BE", { maximumFractionDigits: 2 }) + " m";
+            overlay.removeAttribute("hidden");
+            return true;
+        }
+    });
+    container.addEventListener("touchstart", function(event) {
+        const eligible = Array.from(event.touches).every(function(touch) {
+            return container.contains(touch.target) && !touch.target.closest("button, .marker, #mapCompass");
+        });
+        if (eligible) distanceMeasurement.start(event.touches);
+        else distanceMeasurement.cancel();
+    }, { capture: true, passive: true });
+    container.addEventListener("touchmove", function(event) {
+        distanceMeasurement.move(event.touches);
+    }, { capture: true, passive: true });
+    container.addEventListener("touchend", function(event) {
+        distanceMeasurement.end(event.touches);
+    }, { capture: true, passive: true });
+    container.addEventListener("touchcancel", function() {
+        distanceMeasurement.end([]);
+    }, { capture: true, passive: true });
+    function dismissDistanceOnPress(event) {
+        if (container.contains(event.target) || event.target.closest("button, [role='button']")) {
+            distanceMeasurement.dismiss();
+        }
+    }
+    document.addEventListener("pointerdown", dismissDistanceOnPress, true);
+    document.addEventListener("click", function(event) {
+        // Activation au clavier. Un clic synthétique après le maintien ne ferme pas la mesure.
+        if (event.detail === 0) dismissDistanceOnPress(event);
+    }, true);
+    window.addEventListener("blur", function() { distanceMeasurement.end([]); });
+    document.addEventListener("visibilitychange", function() {
+        if (document.hidden) distanceMeasurement.end([]);
+    });
+}
 
-let pinchStartOffsetX = 0;
-let pinchStartOffsetY = 0;
+function beginPinchGesture(touches) {
+    const pair = mapGeometry.touchPair(touches, container.getBoundingClientRect());
+    pinchGesture = { distance: pair.distance, scale: scale, world: mapGeometry.unproject(pair.center, currentMapView()) };
+}
 
-let pinchStartCenterX = 0;
-let pinchStartCenterY = 0;
-
-let pinchNeedsInit = false;
+function updatePinchGesture(touches) {
+    const pair = mapGeometry.touchPair(touches, container.getBoundingClientRect());
+    if (!pinchGesture || pinchGesture.distance <= 0) {
+        beginPinchGesture(touches);
+        return;
+    }
+    if (pair.distance <= 0) return;
+    const nextScale = Math.max(0.01, Math.min(10, pinchGesture.scale * pair.distance / pinchGesture.distance));
+    setMapView(mapGeometry.anchoredView(pinchGesture.world, pair.center, nextScale, mapRotation));
+}
 
 
 
@@ -3838,6 +3861,7 @@ let pinchNeedsInit = false;
 container.addEventListener(
     "touchstart",
     function(event) {
+        if (event.target.closest("#mapCompass")) return;
 
         if (!mobileMoveMarker) {
             return;
@@ -4019,7 +4043,7 @@ if (event.touches.length === 2) {
 
     touchMode = "pinch";
 
-    pinchNeedsInit = true;
+    beginPinchGesture(event.touches);
 
 }
 
@@ -4040,6 +4064,7 @@ if (event.touches.length === 2) {
 container.addEventListener(
     "touchmove",
     function(event) {
+        if (event.target.closest("#mapCompass")) return;
 
         if (!mobileMoveMarker || !mobileMoveData) {
             return;
@@ -4068,26 +4093,16 @@ container.addEventListener(
             const markerCenterY =
                 touch.clientY - mobileMoveData.fingerOffsetY;
 
-            mobileMoveMarker.style.left =
-                (markerCenterX - rect.left - offsetX) / scale + "px";
-
-            mobileMoveMarker.style.top =
-                (markerCenterY - rect.top - offsetY) / scale + "px";
+            const point = mapPointFromClient(markerCenterX, markerCenterY);
+            mobileMoveMarker.style.left = point.x + "px";
+            mobileMoveMarker.style.top = point.y + "px";
 
             return;
         }
 
-        const dx =
-            (
-                touch.clientX -
-                mobileMoveData.startX
-            ) / scale;
-
-        const dy =
-            (
-                touch.clientY -
-                mobileMoveData.startY
-            ) / scale;
+        const delta = mapGeometry.rotate({ x: touch.clientX - mobileMoveData.startX, y: touch.clientY - mobileMoveData.startY }, -mapRotation);
+        const dx = delta.x / scale;
+        const dy = delta.y / scale;
 
         mobileMoveMarker.style.left =
             (
@@ -4161,156 +4176,7 @@ container.addEventListener(
             touchMode === "pinch"
         ) {
 
-            const touch1 =
-                event.touches[0];
-
-            const touch2 =
-                event.touches[1];
-
-
-            /* Distance actuelle */
-
-            const dx =
-                touch2.clientX -
-                touch1.clientX;
-
-            const dy =
-                touch2.clientY -
-                touch1.clientY;
-
-
-            const distance =
-                Math.hypot(dx, dy);
-
-
-
-
-const rect =
-    container.getBoundingClientRect();
-
-const centerX =
-    (
-        touch1.clientX +
-        touch2.clientX
-    ) / 2 -
-    rect.left;
-
-const centerY =
-    (
-        touch1.clientY +
-        touch2.clientY
-    ) / 2 -
-    rect.top;
-
-
-if (pinchNeedsInit) {
-
-    pinchStartDistance = distance;
-
-    pinchStartCenterX = centerX;
-    pinchStartCenterY = centerY;
-
-    pinchStartScale = scale;
-
-    pinchStartOffsetX = offsetX;
-    pinchStartOffsetY = offsetY;
-
-    pinchNeedsInit = false;
-
-    return;
-
-}
-
-
-if (
-    pinchStartDistance <= 0
-) {
-
-    return;
-
-}
-
-
-const factor =
-    distance /
-    pinchStartDistance;
-
-
-
-            
-
-
-            /*
-               On applique le zoom progressivement
-               à partir du SCALE ACTUEL.
-            */
-
-let newScale =
-    pinchStartScale *
-    factor;
-
-
-            newScale =
-                Math.max(
-                    0.01,
-                    Math.min(
-                        newScale,
-                        10
-                    )
-                );
-
-
-const realFactor =
-    newScale /
-    pinchStartScale;
-
-
-            /*
-               Même principe que zoomAt()
-            */
-
-offsetX =
-    pinchStartOffsetX +
-    (
-        centerX -
-        pinchStartCenterX
-    ) -
-    (
-        pinchStartCenterX -
-        pinchStartOffsetX
-    ) *
-    (
-        realFactor - 1
-    );
-
-
-offsetY =
-    pinchStartOffsetY +
-    (
-        centerY -
-        pinchStartCenterY
-    ) -
-    (
-        pinchStartCenterY -
-        pinchStartOffsetY
-    ) *
-    (
-        realFactor - 1
-    );
-
-            scale =
-                newScale;
-
-
-            /*
-               IMPORTANT :
-               on remet la distance de référence
-               à la distance actuelle.
-            */
-
-
-
-
+            updatePinchGesture(event.touches);
             updateMap();
 
         }
@@ -4332,6 +4198,7 @@ offsetY =
 container.addEventListener(
     "touchend",
     async function(event) {
+        if (event.target.closest("#mapCompass")) return;
 
         if (!mobileMoveMarker || !mobileMoveData) {
             return;
@@ -4504,7 +4371,7 @@ if (
 
     touchMode = null;
 
-    pinchStartDistance = 0;
+    pinchGesture = null;
 
 
 
@@ -4548,6 +4415,10 @@ if (
    CHARGER LES PLANTES DEPUIS SUPABASE
 ===================================================== */
 
+container.addEventListener("touchcancel", function() {
+    touchMode = null;
+    pinchGesture = null;
+});
  let allPlants = [];
 
 
@@ -4913,6 +4784,8 @@ async function loadNumbers() {
 
         displayNumbers(data);
 
+        window.dispatchEvent(new Event("nomenclature-plants-loaded"));
+
 
     } catch (error) {
 
@@ -4924,47 +4797,54 @@ async function loadNumbers() {
     }
 }
 
-async function loadPendingDeletionProposals() {
+async function loadPendingDeletionProposals(visitorRefresh) {
     const adminView = canManagePlantNameProposals;
     const deletionRequest = adminView
         ? supabaseClient.from("propositions_suppression")
             .select("id,numero_id,statut")
-            .in("statut", ["en_attente", "refusee"])
+            .eq("statut", "en_attente")
         : supabaseClient.from("propositions_suppression_visiteur")
             .select("numero_id");
     const nameRequest = adminView
         ? supabaseClient.from("propositions_modifications")
             .select("id,numero_id,nom_francais_origine,nom_latin_origine,nom_francais_propose,nom_latin_propose,statut,cree_le,note_admin")
-            .in("statut", ["en_attente", "conflit", "refusee"])
+            .in("statut", ["en_attente", "conflit"])
             .order("cree_le", { ascending: true })
-        : Promise.resolve({ data: [], error: null });
+        : supabaseClient.from("propositions_modifications_visiteur")
+            .select("numero_id");
 
     const [deletions, nameProposals] = await Promise.all([deletionRequest, nameRequest]);
+    if (visitorRefresh && (editMode || canManagePlantNameProposals)) return false;
     if (deletions.error) {
         console.error("Impossible de charger les demandes de suppression :", deletions.error);
         return;
     }
     if (nameProposals.error) {
         console.error("Impossible de charger les propositions de correction :", nameProposals.error);
+        return false;
     }
 
     pendingDeletionByPlant = new Map();
-    refusedDeletionByPlant = new Set();
     (deletions.data || []).forEach(function(request) {
         const key = String(request.numero_id);
-        if (request.statut === "refusee") {
-            refusedDeletionByPlant.add(key);
-        } else if (!pendingDeletionByPlant.has(key)) {
+        if (!pendingDeletionByPlant.has(key)) {
             pendingDeletionByPlant.set(key, request);
         }
     });
 
+    pendingNameModificationsByPlant = new Set();
     plantNameProposalsByPlant = new Map();
     (nameProposals.data || []).forEach(function(proposal) {
         const key = String(proposal.numero_id);
-        if (!plantNameProposalsByPlant.has(key)) plantNameProposalsByPlant.set(key, []);
-        plantNameProposalsByPlant.get(key).push(proposal);
+        if (!adminView || proposal.statut === "en_attente" || proposal.statut === "conflit") {
+            pendingNameModificationsByPlant.add(key);
+        }
+        if (adminView) {
+            if (!plantNameProposalsByPlant.has(key)) plantNameProposalsByPlant.set(key, []);
+            plantNameProposalsByPlant.get(key).push(proposal);
+        }
     });
+    return true;
 }
 
 let plantForDeletionProposal = null;
@@ -5047,7 +4927,7 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 async function handlePlantDeletionDecision(accept) {
-    if (!editMode) {
+    if (!canManagePlantNameProposals) {
         return;
     }
     const actions = document.getElementById("deletionAdminActions");
@@ -5179,7 +5059,9 @@ document.addEventListener("keydown", function(event) {
    CHARGER LES PROPOSITIONS TERRAIN
 ===================================================== */
 
-async function loadTerrainProposals() {
+let terrainProposalDisplaySignature = null;
+
+async function loadTerrainProposals(visitorRefresh) {
 
     let result;
 
@@ -5196,6 +5078,7 @@ async function loadTerrainProposals() {
     }
 
     const { data, error } = result;
+    if (visitorRefresh && editMode) return false;
 
     if (error) {
 
@@ -5212,7 +5095,14 @@ async function loadTerrainProposals() {
         data
     );
 
-    displayTerrainProposals(data);
+    const signature = !editMode ? JSON.stringify((data || []).map(function(item) {
+        return [item.id, item.x, item.y, item.statut];
+    }).sort(function(a, b) { return String(a[0]).localeCompare(String(b[0])); })) : null;
+    if (!visitorRefresh || signature !== terrainProposalDisplaySignature) {
+        displayTerrainProposals(data || []);
+        terrainProposalDisplaySignature = signature;
+    }
+    return true;
 
 }
 
@@ -5301,13 +5191,6 @@ function displayTerrainProposals(data) {
 
     });
 
-    /* Mode visiteur : aucune proposition existante n'est affichée sur la carte.
-       (Les propositions restent enregistrées et visibles uniquement en mode admin.) */
-    if (!editMode) {
-        return;
-    }
-
-
     /* =====================================================
        RECRÉER LES MARQUEURS À PARTIR DE SUPABASE
     ===================================================== */
@@ -5324,8 +5207,7 @@ function displayTerrainProposals(data) {
         const marker =
             document.createElement("div");
 
-        marker.className =
-            "terrain-marker-new";
+        marker.className = "terrain-marker-new proposal-pending-marker";
 
         marker.dataset.proposalId =
             item.id;
@@ -5572,7 +5454,7 @@ marker.addEventListener(
                 document.getElementById("plantFrench");
 
             latin.style.display = "none";
-            french.textContent = "🌱 Proposition en attente de validation";
+            french.textContent = "Plante en cours de validation";
             document.getElementById("deletionPendingInfo").style.display = "none";
             const deletionActions = document.getElementById("deletionAdminActions");
             deletionActions.style.display = "none";
@@ -5650,6 +5532,8 @@ form.style.transform =
    AFFICHER LES PLANTES
 ===================================================== */
     function navigateSpecies(direction) {
+
+    if (document.body.classList.contains("nomenclature-game-active")) return;
 
     if (!window.currentSpeciesResults ||
         window.currentSpeciesResults.length < 2) {
@@ -5746,8 +5630,67 @@ form.style.transform =
 
 function showPlantInfo(plant, marker) {
 
+    if (document.body.classList.contains("nomenclature-game-active")) return;
+
     if (mobilePlantDeletionTargeting) {
         return;
+    }
+
+    if (!canManagePlantNameProposals) {
+        const plantKey = String(plant.id);
+        const publicProposalStatuses = [];
+        if (pendingNameModificationsByPlant.has(plantKey)) {
+            publicProposalStatuses.push("Modification en attente de validation");
+        }
+        if (pendingDeletionByPlant.has(plantKey)) {
+            publicProposalStatuses.push("Suppression en cours de validation");
+        }
+        if (publicProposalStatuses.length) {
+            const info = document.getElementById("plantInfo");
+            const latin = document.getElementById("plantLatin");
+            const french = document.getElementById("plantFrench");
+            latin.textContent = "";
+            latin.style.display = "none";
+            french.textContent = publicProposalStatuses.join(" · ");
+            french.style.display = "block";
+
+            [
+                "deletionPendingInfo",
+                "plantDecisionStatusInfo",
+                "plantNameProposalAdminActions",
+                "deletionAdminActions",
+                "speciesNavigation",
+                "adminPlantButtons",
+                "adminPlantEditForm",
+                "plantNameProposalInline",
+                "adminPrincipalPlant",
+                "duplicatePendingControls"
+            ].forEach(function(id) {
+                const element = document.getElementById(id);
+                if (element) element.style.display = "none";
+            });
+            const nameProposalActions = document.getElementById("plantNameProposalAdminActions");
+            if (nameProposalActions) nameProposalActions.replaceChildren();
+            const deletionActions = document.getElementById("deletionAdminActions");
+            if (deletionActions) deletionActions.dataset.numeroId = "";
+
+            info.classList.remove("visitor-name-proposal", "name-proposal-editing");
+            info.classList.add("proposal-pending-centered");
+            info.style.display = "flex";
+            info.style.position = "fixed";
+            const rect = marker.getBoundingClientRect();
+            const left = Math.max(12, Math.min(
+                rect.left + rect.width / 2 - info.offsetWidth / 2,
+                window.innerWidth - info.offsetWidth - 12
+            ));
+            let top = rect.bottom + 10;
+            if (top + info.offsetHeight > window.innerHeight - 12) {
+                top = rect.top - info.offsetHeight - 10;
+            }
+            info.style.left = left + "px";
+            info.style.top = Math.max(12, top) + "px";
+            return;
+        }
     }
 
     if (proposingPlantDeletion && !editMode) {
@@ -5832,11 +5775,8 @@ const sameSpecies =
         document.getElementById("deletionAdminActions").dataset.numeroId = plant.id;
     }
     const decisionStateInfo = document.getElementById("plantDecisionStatusInfo");
-    const decisionState = getPlantDecisionState(plant.id);
-    decisionStateInfo.style.display = editMode && decisionState === "refused" ? "block" : "none";
-    decisionStateInfo.textContent = editMode && decisionState === "refused"
-        ? "Une proposition précédente a été refusée ; la plante est conservée."
-        : "";
+    decisionStateInfo.style.display = "none";
+    decisionStateInfo.textContent = "";
     const hasPendingNameProposal = renderPlantNameProposalsForPlant(plant);
 
     const info =
@@ -5902,6 +5842,10 @@ document.getElementById(
     "principalPlantCheckbox"
 ).onchange = async function() {
 
+    if (!canManagePlantNameProposals) {
+        this.checked = plant.exemplaire_principal === true;
+        return;
+    }
     if (!this.checked) {
 
         this.checked = true;
@@ -6003,14 +5947,12 @@ marker.style.cursor =
 
 applyPlantDecisionMarkerStyle(marker);
 
-marker.style.border =
-    editMode ? "2px solid black" : "1px solid black";
+marker.style.border = "1px solid black";
 
-if (item.a_connaitre === true) {
+if (item.a_connaitre === true && marker.dataset.proposalReviewState !== "pending") {
 
     marker.textContent = "★";
-    marker.style.fontSize =
-        editMode ? "16px" : "14px";
+    marker.style.fontSize = "14px";
     marker.style.fontWeight = "bold";
     marker.style.lineHeight = "20px";
 
@@ -6023,6 +5965,12 @@ if (item.a_connaitre === true) {
 marker.addEventListener(
     "click",
     function(event) {
+
+        if (document.body.classList.contains("nomenclature-game-active")) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return;
+        }
 
         event.stopPropagation();
 
@@ -6049,6 +5997,12 @@ marker.addEventListener(
 marker.addEventListener(
     "dblclick",
     function(event) {
+
+        if (document.body.classList.contains("nomenclature-game-active")) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return;
+        }
 
         event.preventDefault();
         event.stopPropagation();
@@ -6135,13 +6089,7 @@ function move(e) {
     const rect =
         container.getBoundingClientRect();
 
-    const x =
-        (e.clientX - rect.left - offsetX) /
-        scale;
-
-    const y =
-        (e.clientY - rect.top - offsetY) /
-        scale;
+    const { x, y } = mapPointFromClient(e.clientX, e.clientY);
 
     marker.style.left =
         x + "px";
@@ -6334,12 +6282,18 @@ function updatePlantMapCounters() {
         }
     });
 
-    const speciesCount = displayedSpecies.size;
-    const plantationCount = displayedPlantIds.size;
-    counters.textContent =
-        speciesCount + (speciesCount === 1 ? " espèce" : " espèces") +
-        " · " +
-        plantationCount + (plantationCount === 1 ? " plantation" : " plantations");
+    const speciesCounter = counters.querySelector("#plantSpeciesCounter");
+    const plantationCounter = counters.querySelector("#plantationCounter");
+    if (speciesCounter) {
+        const speciesCount = displayedSpecies.size;
+        speciesCounter.textContent = speciesCount +
+            (speciesCount === 1 ? " espèce" : " espèces");
+    }
+    if (plantationCounter) {
+        const plantationCount = displayedPlantIds.size;
+        plantationCounter.textContent = plantationCount +
+            (plantationCount === 1 ? " plantation" : " plantations");
+    }
 }
 
 // Les marqueurs sont ajoutés ou retirés à plusieurs endroits (chargement,
@@ -6416,7 +6370,7 @@ function discardPendingPlantDuplicate() {
 }
 
 function beginPlantDuplication(plant) {
-    if (!editMode || pendingPlantDuplicate) {
+    if (!canManagePlantNameProposals || pendingPlantDuplicate) {
         return;
     }
 
@@ -6560,7 +6514,7 @@ function beginPlantDuplication(plant) {
 
 async function validatePendingPlantDuplicate() {
     if (
-        !editMode ||
+        !canManagePlantNameProposals ||
         !pendingPlantDuplicate ||
         pendingPlantDuplicate.isSubmitting
     ) {
@@ -6992,47 +6946,69 @@ if (
 );
 
 </script>
-    <div id="plantSearch" style="
-    position: fixed;
-top: 8px;
-left: 50%;
-transform: translateX(-50%);
-    z-index: 2000;
-background: transparent;
-padding: 0;
-border-radius: 0;
-box-shadow: none;
-">
-
-    <input
-        id="searchInput"
-        type="text"
-        placeholder="Rechercher une plante..."
-        style="
-            width: 280px;
-            padding: 10px;
-            font-size: 16px;
-            border: 1px solid #aaa;
-            border-radius: 6px;
-            outline: none;
-        "
-    >
-    <div id="plantMapCounters" style="
-        margin-top: 2px;
-        color: rgba(0, 0, 0, 0.48);
-        font-size: 12px;
-        line-height: 1.2;
-        text-align: center;
-        white-space: nowrap;
-        pointer-events: none;
-    ">0 espèce · 0 plantation</div>
-<div id="searchResults" style="
-    margin-top: 5px;
-    max-height: 300px;
-    overflow-y: auto;
-    background: white;
-"></div>
+    <div id="plantSearch">
+    <div id="searchTopRow">
+        <div id="searchInputFrame">
+            <input
+                id="searchInput"
+                type="text"
+                placeholder="Rechercher une plante..."
+            >
+            <button id="searchSortButton" type="button" aria-label="Trier les résultats" title="Trier">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M9 10H55L38 31V48L26 54V31Z"/>
+                </svg>
+            </button>
+        </div>
+        <div id="adminAccessControls">
+            <button id="loginButton" type="button" aria-label="Connexion administrateur" title="Admin" onclick="login()">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <rect x="15" y="28" width="34" height="26" rx="6"/>
+                    <path d="M23 28V20C23 14.5 27 10 32 10C37 10 41 14.5 41 20V28"/>
+                    <path d="M32 37V44"/>
+                </svg>
+            </button>
+            <button id="logoutButton" type="button" aria-label="Déconnexion administrateur" title="Déconnexion" onclick="logout()" style="display:none;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <rect x="15" y="28" width="34" height="26" rx="6"/>
+                    <path d="M23 28V20C23 14.5 27 10 32 10C37 10 41 14.5 41 20V28"/>
+                    <path d="M32 37V44"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div id="plantMapCounters" aria-live="polite">
+        <span id="plantSpeciesCounter">0 espèce</span>
+        <span id="plantationCounter">0 plantation</span>
+    </div>
+ <div id="searchResults"></div>
 </div>
+<button id="latinNamesToggleButton" type="button" aria-pressed="false">Afficher tous les noms latins</button>
+<section id="sortPage" aria-hidden="true" inert>
+    <header id="sortPageHeader">
+        <button id="sortPageBackButton" type="button" aria-label="Revenir à la carte">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                <path d="M15 18L9 12L15 6"/>
+            </svg>
+            <span>Filtre</span>
+        </button>
+    </header>
+</section>
+<section id="nomenclatureGamePanel" role="dialog" aria-modal="false" aria-label="Mode jeu" aria-live="polite">
+    <div id="nomenclatureGameQuestionHeader">
+        <p id="nomenclatureGameInstruction"></p>
+        <button id="nomenclatureGameQuit" type="button" aria-label="Quitter la partie" hidden>Quitter</button>
+    </div>
+    <div id="nomenclatureGameChoices" role="radiogroup" aria-label="Choisir une réponse" hidden></div>
+    <div id="nomenclatureGameActionRow">
+        <p id="nomenclatureGameProgress"></p>
+        <div id="nomenclatureGameActionButtons">
+            <button id="nomenclatureGameValidate" class="game-primary-action" type="button" hidden disabled>Valider ma réponse</button>
+            <button id="nomenclatureGameNext" class="game-primary-action" type="button" hidden>Question suivante</button>
+        </div>
+    </div>
+    <div id="nomenclatureGameResultBubble" role="status" hidden></div>
+</section>
 <div id="plantNotLocatedInfo">
     <div><strong>🌱 Oups ! Cette plante nous échappe encore !</strong></div>
     <div>Elle n'a pas encore été localisée sur le terrain.</div>
@@ -7292,12 +7268,12 @@ position: fixed;
 
 </div>
     <div id="deletePlantConfirmation" style="display:none; position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,.45); align-items:center; justify-content:center;">
-        <div style="width:min(420px, calc(100vw - 32px)); padding:22px; border-radius:12px; background:white; box-shadow:0 6px 25px rgba(0,0,0,.35); text-align:center;">
-            <div style="font-size:18px; font-weight:bold; margin-bottom:12px;">Proposer la suppression de cette plante ?</div>
+        <div style="padding:6px 12px; border:2px solid #333; border-radius:10px; background:white; box-shadow:0 4px 15px rgba(0,0,0,.3); text-align:center;">
+            <div style="font-size:16px; font-weight:bold; margin-bottom:6px;">Proposer une suppression de cette plante ?</div>
             <div id="deletePlantFrenchName" style="font-size:16px; font-weight:bold;"></div>
             <div id="deletePlantLatinName" style="font-size:15px; font-style:italic; margin-top:4px;"></div>
-            <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:20px;">
-                <button id="confirmDeletePlantProposal" type="button" style="padding:8px 10px; border:1px solid #777; border-radius:6px; background:#eee; font-size:15px;">✓ Proposer la suppression</button>
+            <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:12px;">
+            <button id="confirmDeletePlantProposal" type="button" style="padding:8px 10px; border:1px solid #777; border-radius:6px; background:#eee; font-size:15px;">✓ Proposer une suppression</button>
                 <button id="cancelDeletePlantProposal" type="button" style="padding:8px 10px; border:1px solid #aaa; border-radius:6px; background:white; font-size:15px;">✕ Annuler</button>
             </div>
         </div>
@@ -7333,7 +7309,7 @@ position: fixed;
     </div>
 
     <div id="mobileDeletionSelectionPanel">
-        <div id="mobileDeletionSelectionTitle">🗑️ Proposer la suppression</div>
+        <div id="mobileDeletionSelectionTitle">Proposer une suppression</div>
         <div id="mobileDeletionSelectionStatus">
             Placez le viseur sur la plante que vous souhaitez proposer à la suppression.
         </div>
@@ -7350,15 +7326,15 @@ position: fixed;
     background: white;
     border: 2px solid #333;
     border-radius: 10px;
-    padding: 15px;
-    width: 280px;
+    padding: 6px 12px;
+    width: var(--contribution-bubble-width);
     box-shadow: 0 4px 15px rgba(0,0,0,0.3);
     z-index: 3000;
 ">
 
     <div style="
         font-weight: bold;
-        margin-bottom: 12px;
+        margin-bottom: 6px;
         text-align: center;
     ">
         Ajouter une plante
@@ -7366,7 +7342,7 @@ position: fixed;
 
 
 
-<div style="position: relative; margin-bottom: 8px;">
+<div style="position: relative; margin-bottom: 5px;">
 
     <input
         id="terrainLatinInput"
@@ -7375,7 +7351,7 @@ position: fixed;
         autocomplete="off"
         style="
             width: 100%;
-            padding: 9px;
+            padding: 4px 8px;
             font-size: 16px;
         "
     >
@@ -7388,7 +7364,7 @@ position: fixed;
 </div>
 
 
-<div style="position: relative; margin-bottom: 8px;">
+<div style="position: relative; margin-bottom: 3px;">
 
     <input
         id="terrainFrenchInput"
@@ -7397,7 +7373,7 @@ position: fixed;
         autocomplete="off"
         style="
             width: 100%;
-            padding: 9px;
+            padding: 4px 8px;
             font-size: 16px;
         "
     >
@@ -7423,7 +7399,7 @@ position: fixed;
             id="terrainCancelButton"
             style="
                 font-size: 16px;
-                padding: 6px 12px;
+                padding: 4px 12px;
             "
         >
             Annuler
@@ -7433,7 +7409,7 @@ position: fixed;
             id="terrainSendButton"
             style="
                 font-size: 16px;
-                padding: 6px 12px;
+                padding: 4px 12px;
             "
         >
             Envoyer
@@ -7539,7 +7515,107 @@ document.addEventListener("pointerdown", function(event) {
     document.getElementById("searchResults").innerHTML = "";
 });
 
+const searchSortButton = document.getElementById("searchSortButton");
+searchSortButton.addEventListener("pointerdown", function(event) {
+    event.stopPropagation();
+});
+const sortPage = document.getElementById("sortPage");
+const sortPageBackButton = document.getElementById("sortPageBackButton");
+
+function openSortingPage() {
+    if (document.body.classList.contains("sort-page-active")) return;
+    sortPage.inert = false;
+    sortPage.setAttribute("aria-hidden", "false");
+    document.body.classList.add("sort-page-active");
+    sortPageBackButton.focus({ preventScroll: true });
+}
+
+function closeSortingPage() {
+    if (!document.body.classList.contains("sort-page-active")) return;
+    document.body.classList.remove("sort-page-active");
+    sortPage.inert = true;
+    sortPage.setAttribute("aria-hidden", "true");
+    searchSortButton.focus({ preventScroll: true });
+}
+
+searchSortButton.addEventListener("click", function(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    openSortingPage();
+});
+
+sortPageBackButton.addEventListener("click", closeSortingPage);
+
+let sortPageSwipeStart = null;
+sortPage.addEventListener("pointerdown", function(event) {
+    if (!document.body.classList.contains("sort-page-active") || !event.isPrimary) return;
+    if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+    if (event.target.closest("button, a, input, textarea, select, [contenteditable='true'], [role='button']")) return;
+    sortPageSwipeStart = {
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY
+    };
+});
+
+sortPage.addEventListener("pointerup", function(event) {
+    if (!sortPageSwipeStart || event.pointerId !== sortPageSwipeStart.pointerId) return;
+    const deltaX = event.clientX - sortPageSwipeStart.x;
+    const deltaY = event.clientY - sortPageSwipeStart.y;
+    sortPageSwipeStart = null;
+    if (deltaX >= 72 && deltaX > Math.abs(deltaY) * 1.35) {
+        closeSortingPage();
+    }
+});
+
+sortPage.addEventListener("pointercancel", function() {
+    sortPageSwipeStart = null;
+});
+
+function updateSearchResultsMaxHeight() {
+    const resultsBox = document.getElementById("searchResults");
+    if (!resultsBox) return;
+    if (window.NomenclatureDesktopLayout?.matches) {
+        resultsBox.style.height = "";
+        resultsBox.style.maxHeight = Math.max(100, window.innerHeight - resultsBox.getBoundingClientRect().top - 16) + "px";
+        return;
+    }
+
+    const isGsmLayout = window.matchMedia
+        ? window.matchMedia("(max-width: 600px), (pointer: coarse)").matches
+        : window.innerWidth <= 600;
+    resultsBox.style.height = "";
+    if (isGsmLayout) {
+        resultsBox.style.maxHeight = "";
+        return;
+    }
+
+    const resultsTop = resultsBox.getBoundingClientRect().top;
+    let bottomLimit = window.innerHeight - 12;
+    const toolbar = document.getElementById("toolbar");
+    if (toolbar && getComputedStyle(toolbar).display !== "none") {
+        const toolbarRect = toolbar.getBoundingClientRect();
+        bottomLimit = Math.min(bottomLimit, toolbarRect.top - 8);
+    }
+    const latinToggle = document.getElementById("latinNamesToggleButton");
+    if (latinToggle && getComputedStyle(latinToggle).display !== "none") {
+        bottomLimit = Math.min(bottomLimit, latinToggle.getBoundingClientRect().top - 8);
+    }
+    resultsBox.style.maxHeight = Math.max(0, bottomLimit - resultsTop) + "px";
+}
+
+window.addEventListener("resize", updateSearchResultsMaxHeight);
+if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", updateSearchResultsMaxHeight);
+}
+
 document.getElementById("searchInput").addEventListener("input", function() {
+
+    if (document.body.classList.contains("nomenclature-game-active")) {
+        this.value = "";
+        document.getElementById("searchResults").innerHTML = "";
+        return;
+    }
 
     const search =
         this.value.toLowerCase().trim();
@@ -7548,6 +7624,7 @@ document.getElementById("searchInput").addEventListener("input", function() {
         document.getElementById("searchResults");
 
     resultsBox.innerHTML = "";
+    updateSearchResultsMaxHeight();
 
     if (search === "") {
         return;
@@ -7633,25 +7710,19 @@ const hasKnownSpecimen =
         return specimen.a_connaitre === true;
     });
 
+result.className = "plant-search-result";
 result.innerHTML =
-    '<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">' +
-    '<div style="font-weight: bold; font-style: italic;">' +
-    plant["Nom latin"] +
+    '<div class="plant-search-result-heading">' +
+        '<span class="plant-search-result-latin">' + plant["Nom latin"] + '</span>' +
+        (hasKnownSpecimen
+            ? '<span class="plant-search-result-star" aria-label="À connaître">★</span>'
+            : '') +
     '</div>' +
-    (hasKnownSpecimen
-        ? '<span aria-label="À connaître" style="font-size: 14px; font-weight: bold; color: #111;">★</span>'
-        : '') +
-    '</div>' +
-    '<div style="font-size: 13px; color: #777; margin-top: 2px;">' +
-    plant["Nom français"] +
-    '</div>' +
-    '<div style="font-size: 12px; color: #777; margin-top: 3px; text-align: right;">' +
-    sameSpecies.length +
-    (sameSpecies.length === 1 ? ' résultat' : ' résultats') +
+    '<div class="plant-search-result-details">' +
+        '<span class="plant-search-result-french">' + plant["Nom français"] + '</span>' +
+        '<span class="plant-search-result-count">' + sameSpecies.length +
+            (sameSpecies.length === 1 ? ' résultat' : ' résultats') + '</span>' +
     '</div>';
-
-    result.style.padding =
-        "8px";
 
     result.style.cursor =
         "pointer";
@@ -7661,9 +7732,14 @@ result.innerHTML =
     result.style.borderBottom =
         "1px solid #ddd";
 
-result.addEventListener("pointerdown", function(event) {
+result.addEventListener("click", function(event) {
 
-    event.preventDefault();
+    if (document.body.classList.contains("nomenclature-game-active")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+    }
+
     event.stopPropagation();
 
 document.getElementById("searchInput").value = "";
@@ -7795,6 +7871,7 @@ info.style.top =
     resultsBox.appendChild(result);
 
 });
+updateSearchResultsMaxHeight();
 
 });
 document.getElementById(
@@ -7888,13 +7965,9 @@ document.getElementById(
                 crosshairRect.height / 2 -
                 containerRect.top;
 
-            x =
-                (centerX - offsetX) /
-                scale;
-
-            y =
-                (centerY - offsetY) /
-                scale;
+            const point = mapGeometry.unproject({ x: centerX, y: centerY }, currentMapView());
+            x = point.x;
+            y = point.y;
 
             console.log(
                 "Position sous le viseur :",
@@ -7942,8 +8015,29 @@ document.getElementById(
             nomLatin
         );
 
-        const { error } =
-            await supabaseClient
+        let error = null;
+        const adminDirectAdd = editMode && canManagePlantNameProposals;
+        if (adminDirectAdd) {
+            const matchingStarredSpecies = allPlants.some(function(existingPlant) {
+                return (
+                    existingPlant["Nom français"] === nomFrancais &&
+                    existingPlant["Nom latin"] === nomLatin &&
+                    existingPlant.a_connaitre === true
+                );
+            });
+            const result = await supabaseClient
+                .from("numeros")
+                .insert({
+                    x: x,
+                    y: y,
+                    "Nom français": nomFrancais,
+                    "Nom latin": nomLatin,
+                    a_connaitre: matchingStarredSpecies,
+                    exemplaire_principal: false
+                });
+            error = result.error;
+        } else {
+            const result = await supabaseClient
                 .from("propositions_terrain")
                 .insert({
                     x: x,
@@ -7951,6 +8045,8 @@ document.getElementById(
                     nom_francais: nomFrancais,
                     nom_latin: nomLatin
                 });
+            error = result.error;
+        }
 
         if (error) {
 
@@ -7967,11 +8063,12 @@ document.getElementById(
             return;
         }
 
-        console.log(
-            "Proposition envoyée avec succès."
-        );
-
-        showProposalSentConfirmation();
+        if (adminDirectAdd) {
+            console.log("Plante ajoutée directement par un administrateur.");
+        } else {
+            console.log("Proposition envoyée avec succès.");
+            showProposalSentConfirmation();
+        }
 
         const point =
             document.querySelector(
@@ -7998,7 +8095,11 @@ document.getElementById(
             "terrainForm"
         ).style.display = "none";
 
-        await loadTerrainProposals();
+        if (adminDirectAdd) {
+            await loadNumbers();
+        } else {
+            await loadTerrainProposals();
+        }
 
     }
 );
@@ -8107,6 +8208,9 @@ document.addEventListener(
     "click",
     function() {
 
+        if (!canManagePlantNameProposals) {
+            return;
+        }
         if (!window.selectedPlantForEdit) {
             alert(
                 "Aucune plante sélectionnée."
@@ -8159,7 +8263,7 @@ document.getElementById(
         event.preventDefault();
         event.stopPropagation();
 
-        if (!editMode) {
+        if (!canManagePlantNameProposals) {
             return;
         }
 
@@ -8286,6 +8390,9 @@ document.getElementById(
             return;
         }
 
+        if (!canManagePlantNameProposals) {
+            return;
+        }
         if (!window.selectedPlantForEdit) {
             alert(
                 "Aucune plante sélectionnée."
@@ -8398,6 +8505,9 @@ document.getElementById(
     "click",
     async function() {
 
+        if (!canManagePlantNameProposals) {
+            return;
+        }
         if (!window.selectedPlantForEdit) {
             alert(
                 "Aucune plante sélectionnée."
@@ -8485,7 +8595,7 @@ allPlants =
     "adminAcceptButton"
 ).onclick = async function() {
 
-
+    if (!canManagePlantNameProposals) return;
     const proposalId =
         document.getElementById(
             "terrainAdminForm"
@@ -8626,6 +8736,7 @@ exemplaire_principal: false
     "click",
     async function() {
 
+        if (!canManagePlantNameProposals) return;
         const proposalId =
             document.getElementById(
                 "terrainAdminForm"
@@ -8701,6 +8812,472 @@ exemplaire_principal: false
     }
 );
 
+/* Actualisation des indicateurs visiteurs depuis les demandes enregistrées. */
+let visitorProposalRefreshRunning = false;
+async function refreshVisitorProposalMarkers() {
+    if (visitorProposalRefreshRunning || document.hidden || editMode ||
+        document.body.classList.contains("nomenclature-game-active")) return;
+    visitorProposalRefreshRunning = true;
+    try {
+        const updated = await loadPendingDeletionProposals(true);
+        if (!updated || editMode || document.body.classList.contains("nomenclature-game-active")) return;
+        const plantsById = new Map((Array.isArray(allPlants) ? allPlants : []).map(function(plant) {
+            return [String(plant.id), plant];
+        }));
+        document.querySelectorAll("#markers .marker:not([data-pending-duplicate])").forEach(function(marker) {
+            const state = getPlantDecisionState(marker.dataset.id);
+            if (marker.dataset.proposalReviewState === state) return;
+            applyPlantDecisionMarkerStyle(marker);
+            const plant = plantsById.get(String(marker.dataset.id));
+            marker.textContent = state !== "pending" && plant && plant.a_connaitre === true ? "★" : "";
+        });
+        await loadTerrainProposals(true);
+    } catch (error) {
+        console.warn("Actualisation des propositions indisponible :", error);
+    } finally {
+        visitorProposalRefreshRunning = false;
+    }
+}
+window.addEventListener("nomenclature-plants-loaded", refreshVisitorProposalMarkers);
+document.addEventListener("visibilitychange", function() {
+    if (!document.hidden) refreshVisitorProposalMarkers();
+});
+window.addEventListener("focus", refreshVisitorProposalMarkers);
+window.setInterval(refreshVisitorProposalMarkers, 30000);
+/* =====================================================
+   MODE JEU — QUESTIONS SUR LES PLANTES À CONNAÎTRE
+===================================================== */
+(function initializeNomenclatureGame() {
+    const storageKey = "nomenclatureGameSessionV1";
+    const modeButton = document.getElementById("gameModeButton");
+    const panel = document.getElementById("nomenclatureGamePanel");
+    const progress = document.getElementById("nomenclatureGameProgress");
+    const instruction = document.getElementById("nomenclatureGameInstruction");
+    const choicesBox = document.getElementById("nomenclatureGameChoices");
+    const resultBubble = document.getElementById("nomenclatureGameResultBubble");
+    const validateButton = document.getElementById("nomenclatureGameValidate");
+    const nextButton = document.getElementById("nomenclatureGameNext");
+    const quitButton = document.getElementById("nomenclatureGameQuit");
+
+    const game = {
+        active: false,
+        targets: [],
+        choices: [],
+        answers: [],
+        selectedChoiceId: null,
+        index: 0,
+        score: 0,
+        completed: false
+    };
+    function speciesKey(plant) {
+        return JSON.stringify([
+            String(plant["Nom français"] || "").trim(),
+            String(plant["Nom latin"] || "").trim()
+        ]);
+    }
+
+    function getEligibleSpecies() {
+        const groups = new Map();
+        (Array.isArray(allPlants) ? allPlants : []).forEach(function(plant) {
+            const x = Number(plant.x);
+            const y = Number(plant.y);
+            if (
+                plant.a_connaitre !== true ||
+                plant.x === null || plant.x === "" ||
+                plant.y === null || plant.y === "" ||
+                !Number.isFinite(x) || !Number.isFinite(y)
+            ) return;
+            const key = speciesKey(plant);
+            if (key === '["",""]') return;
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push(plant);
+        });
+        return Array.from(groups.entries()).map(function(entry) {
+            return { key: entry[0], plants: entry[1] };
+        });
+    }
+
+    function shuffled(items) {
+        const result = items.slice();
+        for (let i = result.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [result[i], result[j]] = [result[j], result[i]];
+        }
+        return result;
+    }
+
+    function randomRepresentative(group) {
+        return group.plants[Math.floor(Math.random() * group.plants.length)];
+    }
+
+    function getEligiblePlants() {
+        return Array.from(getEligibleSpecies().reduce(function(plants, group) {
+            group.plants.forEach(function(plant) { plants.push(plant); });
+            return plants;
+        }, []));
+    }
+
+    function chooseGameTargets(plants, count) {
+        if (!plants.length || count <= 0) return [];
+        const remaining = plants.slice();
+        const targets = [];
+        const firstIndex = Math.floor(Math.random() * remaining.length);
+        targets.push(remaining.splice(firstIndex, 1)[0]);
+
+        while (targets.length < count && remaining.length) {
+            const previous = targets[targets.length - 1];
+            const nearestTen = remaining.map(function(plant) {
+                const dx = Number(plant.x) - Number(previous.x);
+                const dy = Number(plant.y) - Number(previous.y);
+                return { plant: plant, distance: Math.hypot(dx, dy) };
+            }).sort(function(a, b) {
+                return a.distance - b.distance;
+            }).slice(0, 10);
+            const selected = nearestTen[Math.floor(Math.random() * nearestTen.length)].plant;
+            targets.push(selected);
+            const selectedIndex = remaining.findIndex(function(plant) {
+                return String(plant.id) === String(selected.id);
+            });
+            if (selectedIndex !== -1) remaining.splice(selectedIndex, 1);
+        }
+        return targets;
+    }
+
+    function buildQuestionChoices(target, speciesGroups) {
+        const distractors = shuffled(speciesGroups.filter(function(group) {
+            return group.key !== speciesKey(target);
+        })).slice(0, 3).map(randomRepresentative);
+        return shuffled([target].concat(distractors));
+    }
+
+    function persistGame() {
+        if (!game.active) return;
+        try {
+            sessionStorage.setItem(storageKey, JSON.stringify({
+                targetIds: game.targets.map(function(plant) { return String(plant.id); }),
+                choiceIds: game.choices.map(function(questionChoices) {
+                    return questionChoices.map(function(plant) { return String(plant.id); });
+                }),
+                answers: game.answers,
+                selectedChoiceId: game.selectedChoiceId,
+                index: game.index,
+                score: game.score,
+                completed: game.completed
+            }));
+        } catch (error) {
+            console.warn("La reprise de la partie après rechargement est indisponible.", error);
+        }
+    }
+
+    function clearTargetMarker() {
+        const markersLayer = document.getElementById("markers");
+        if (!markersLayer) return;
+        markersLayer.querySelectorAll(".marker.game-target-active").forEach(function(marker) {
+            marker.classList.remove("game-target-active");
+            marker.removeAttribute("aria-label");
+        });
+    }
+
+    function setGameMarkerSymbols(active) {
+        document.querySelectorAll("#markers .marker").forEach(function(marker) {
+            if (active) {
+                if (!marker.hasAttribute("data-game-original-symbol")) {
+                    marker.dataset.gameOriginalSymbol = marker.textContent;
+                }
+                const plant = allPlants.find(function(item) {
+                    return String(item.id) === String(marker.dataset.id);
+                });
+                marker.textContent = plant && plant.a_connaitre === true ? "★" : "";
+            } else if (marker.hasAttribute("data-game-original-symbol")) {
+                marker.textContent = marker.dataset.gameOriginalSymbol;
+                delete marker.dataset.gameOriginalSymbol;
+            }
+        });
+    }
+
+    function renderTargetMarker() {
+        const markersLayer = document.getElementById("markers");
+        if (!markersLayer) return;
+        clearTargetMarker();
+        if (!game.active || game.completed || !game.targets[game.index]) return;
+        const target = game.targets[game.index];
+        const marker = Array.from(markersLayer.querySelectorAll(".marker")).find(function(item) {
+            return String(item.dataset.id) === String(target.id);
+        });
+        if (!marker) return;
+        marker.classList.add("game-target-active");
+        marker.setAttribute("aria-label", "Plante cible à identifier");
+    }
+
+    function recenterOnTarget() {
+        const target = game.targets[game.index];
+        if (!game.active || game.completed || !target) return;
+
+        const mapRect = container.getBoundingClientRect();
+        scale = 1.5;
+        centerMapOnWorld(Number(target.x), Number(target.y), mapRect.width / 2, mapRect.height / 2);
+        updateMap();
+    }
+
+    function renderQuestion() {
+        panel.style.display = "block";
+        quitButton.hidden = false;
+        modeButton.disabled = true;
+        if (game.completed) {
+            progress.textContent = "Partie terminée";
+            instruction.textContent = "Score : " + game.score + " / " + game.targets.length;
+            choicesBox.hidden = true;
+            validateButton.hidden = true;
+            resultBubble.hidden = true;
+            nextButton.hidden = true;
+            renderTargetMarker();
+            return;
+        }
+        const target = game.targets[game.index];
+        if (!target) {
+            progress.textContent = "Mode jeu";
+            instruction.textContent = "Aucune plante à connaître localisée n'est disponible pour une question.";
+            choicesBox.hidden = true;
+            validateButton.hidden = true;
+            resultBubble.hidden = true;
+            nextButton.hidden = true;
+            game.completed = true;
+            persistGame();
+            renderTargetMarker();
+            return;
+        }
+        progress.textContent = (game.index + 1) + "/" + game.targets.length;
+        instruction.textContent = "Quel est le nom de cette plante ?";
+        nextButton.textContent = game.index === game.targets.length - 1
+            ? "Afficher le résultat"
+            : "Question suivante";
+        choicesBox.replaceChildren();
+        choicesBox.hidden = false;
+        resultBubble.hidden = true;
+        resultBubble.textContent = "";
+        nextButton.hidden = true;
+        const answerId = game.answers[game.index];
+        const answered = answerId !== null && answerId !== undefined;
+        const selectedId = answered ? String(answerId) : game.selectedChoiceId;
+        const correctId = String(target.id);
+        validateButton.hidden = answered;
+        validateButton.disabled = answered || selectedId === null || selectedId === undefined;
+        game.choices[game.index].forEach(function(option) {
+            const choiceId = String(option.id);
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "game-choice-row";
+            button.setAttribute("role", "radio");
+            button.setAttribute("aria-checked", String(selectedId === choiceId));
+            button.dataset.choiceId = choiceId;
+            button.disabled = answered;
+
+            const radio = document.createElement("span");
+            radio.className = "game-choice-radio";
+            radio.setAttribute("aria-hidden", "true");
+            const copy = document.createElement("span");
+            copy.className = "game-choice-copy";
+            const latin = document.createElement("strong");
+            latin.className = "game-choice-latin";
+            latin.textContent = option["Nom latin"] || "Nom latin indisponible";
+            const french = document.createElement("span");
+            french.className = "game-choice-french";
+            french.textContent = option["Nom français"] || "";
+            copy.appendChild(latin);
+            copy.appendChild(french);
+            button.appendChild(radio);
+            button.appendChild(copy);
+
+            if (!answered && selectedId === choiceId) {
+                button.classList.add("game-choice-selected");
+            }
+            if (answered && choiceId === correctId) {
+                button.classList.add("game-choice-correct");
+            } else if (answered && choiceId === String(answerId)) {
+                button.classList.add("game-choice-wrong");
+            }
+
+            button.addEventListener("click", function() {
+                if (!game.active || game.completed || game.answers[game.index] !== null) return;
+                game.selectedChoiceId = choiceId;
+                persistGame();
+                renderQuestion();
+            });
+            choicesBox.appendChild(button);
+        });
+        if (answered) {
+            const wasCorrect = String(answerId) === correctId;
+            resultBubble.textContent = wasCorrect ? "Bonne réponse !" : "Mauvaise réponse !";
+            resultBubble.hidden = false;
+            nextButton.hidden = false;
+        }
+        renderTargetMarker();
+    }
+
+    function activateGame(targets, choices, answers, index, score, completed, selectedChoiceId) {
+        game.active = true;
+        game.targets = targets;
+        game.choices = choices;
+        game.answers = answers;
+        game.selectedChoiceId = selectedChoiceId === null || selectedChoiceId === undefined
+            ? null
+            : String(selectedChoiceId);
+        game.index = index;
+        game.score = score;
+        game.completed = completed;
+        setGameMarkerSymbols(true);
+        document.body.classList.add("nomenclature-game-active");
+        document.getElementById("plantInfo").style.display = "none";
+        document.getElementById("plantNotLocatedInfo").style.display = "none";
+        document.getElementById("speciesNavigation").style.display = "none";
+        document.getElementById("searchResults").replaceChildren();
+        const searchInput = document.getElementById("searchInput");
+        if (searchInput) { searchInput.value = ""; searchInput.blur(); }
+        if (typeof cancelMobileToolbarAction === "function") cancelMobileToolbarAction();
+        if (typeof cancelDesktopToolbarAction === "function") cancelDesktopToolbarAction();
+        try { history.pushState({ nomenclatureGame: true }, "", window.location.href); } catch (error) {}
+        recenterOnTarget();
+        renderQuestion();
+    }
+
+    function startNewGame() {
+        if (game.active) return;
+        const eligiblePlants = getEligiblePlants();
+        const groups = getEligibleSpecies();
+        const count = Math.min(5, eligiblePlants.length);
+        const targets = chooseGameTargets(eligiblePlants, count);
+        const choices = targets.map(function(target) {
+            return buildQuestionChoices(target, groups);
+        });
+        try { sessionStorage.removeItem(storageKey); } catch (error) {}
+        activateGame(targets, choices, targets.map(function() { return null; }), 0, 0, count === 0, null);
+        persistGame();
+    }
+
+    function restoreGame() {
+        let saved;
+        try {
+            const raw = sessionStorage.getItem(storageKey);
+            if (!raw) return false;
+            saved = JSON.parse(raw);
+        } catch (error) {
+            try { sessionStorage.removeItem(storageKey); } catch (ignored) {}
+            return false;
+        }
+        const eligibleIds = new Set(getEligibleSpecies().flatMap(function(group) {
+            return group.plants.map(function(plant) { return String(plant.id); });
+        }));
+        const plantById = new Map((Array.isArray(allPlants) ? allPlants : []).map(function(plant) {
+            return [String(plant.id), plant];
+        }));
+        const targets = Array.isArray(saved.targetIds)
+            ? saved.targetIds.map(function(id) { return plantById.get(String(id)); }) : [];
+        const choices = Array.isArray(saved.choiceIds)
+            ? saved.choiceIds.map(function(ids) {
+                return Array.isArray(ids) ? ids.map(function(id) { return plantById.get(String(id)); }) : [];
+            }) : [];
+        const selectedChoiceId = saved.selectedChoiceId === null || saved.selectedChoiceId === undefined
+            ? null
+            : String(saved.selectedChoiceId);
+        const valid = targets.length > 0 && targets.length <= 5 &&
+            targets.every(function(plant) { return plant && eligibleIds.has(String(plant.id)); }) &&
+            new Set(targets.map(function(plant) { return String(plant.id); })).size === targets.length &&
+            choices.length === targets.length && choices.every(function(options, i) {
+                return options.length >= 1 && options.length <= 4 &&
+                    options.every(function(plant) { return plant && eligibleIds.has(String(plant.id)); }) &&
+                    options.filter(function(plant) { return String(plant.id) === String(targets[i].id); }).length === 1 &&
+                    new Set(options.map(speciesKey)).size === options.length;
+            }) && Number.isInteger(saved.index) && saved.index >= 0 && saved.index < targets.length &&
+            Array.isArray(saved.answers) && saved.answers.length === targets.length &&
+            saved.answers.every(function(answer, i) {
+                return answer === null || choices[i].some(function(plant) { return String(plant.id) === String(answer); });
+            }) &&
+            (selectedChoiceId === null || choices[saved.index].some(function(plant) {
+                return String(plant.id) === selectedChoiceId;
+            })) &&
+            Number.isInteger(saved.score) && saved.score >= 0 && saved.score <= targets.length;
+        if (!valid) {
+            try { sessionStorage.removeItem(storageKey); } catch (error) {}
+            return false;
+        }
+        activateGame(targets, choices, saved.answers, saved.index, saved.score, saved.completed === true, selectedChoiceId);
+        return true;
+    }
+
+    modeButton.addEventListener("click", startNewGame);
+    validateButton.addEventListener("click", function() {
+        if (!game.active || game.completed || game.answers[game.index] !== null) return;
+        const selectedId = game.selectedChoiceId;
+        if (selectedId === null || selectedId === undefined) return;
+        const selected = game.choices[game.index].find(function(plant) {
+            return String(plant.id) === String(selectedId);
+        });
+        if (!selected) return;
+        const target = game.targets[game.index];
+        game.answers[game.index] = String(selected.id);
+        game.selectedChoiceId = null;
+        if (String(selected.id) === String(target.id)) game.score++;
+        persistGame();
+        renderQuestion();
+    });
+    nextButton.addEventListener("click", function() {
+        if (!game.active || game.completed || game.answers[game.index] === null) return;
+        if (game.index + 1 >= game.targets.length) game.completed = true;
+        else game.index++;
+        game.selectedChoiceId = null;
+        persistGame();
+        if (!game.completed) recenterOnTarget();
+        renderQuestion();
+    });
+    quitButton.addEventListener("click", function() {
+        if (!game.active) return;
+        game.active = false;
+        game.targets = [];
+        game.choices = [];
+        game.answers = [];
+        game.selectedChoiceId = null;
+        game.index = 0;
+        game.score = 0;
+        game.completed = false;
+        try { sessionStorage.removeItem(storageKey); } catch (error) {}
+        document.body.classList.remove("nomenclature-game-active");
+        clearTargetMarker();
+        setGameMarkerSymbols(false);
+        panel.style.display = "none";
+        modeButton.disabled = false;
+        modeButton.textContent = "🎯 Mode jeu";
+        quitButton.hidden = true;
+        try { history.replaceState(null, "", window.location.href); } catch (error) {}
+    });
+
+    document.addEventListener("click", function(event) {
+        const allowedGameControl = event.target.closest("#nomenclatureGamePanel, #gameHeaderControls, #mapCompass");
+        if (game.active && !allowedGameControl) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    }, true);
+    document.addEventListener("keydown", function(event) {
+        if (!game.active || (event.target.closest && event.target.closest("#nomenclatureGamePanel, #gameHeaderControls, #mapCompass"))) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }, true);
+    window.addEventListener("beforeunload", function(event) {
+        if (!game.active) return;
+        event.preventDefault();
+        event.returnValue = "";
+    });
+    window.addEventListener("popstate", function() {
+        if (game.active) {
+            try { history.pushState({ nomenclatureGame: true }, "", window.location.href); } catch (error) {}
+        }
+    });
+    window.addEventListener("nomenclature-plants-loaded", function() {
+        if (!game.active) restoreGame();
+    });
+    if (Array.isArray(allPlants) && allPlants.length > 0) restoreGame();
+})();
+
 </script>
     <div id="pwaInstallPrompt">
 
@@ -8720,5 +9297,19 @@ exemplaire_principal: false
     </button>
 
 </div>
+<nav id="mobileNavigation" aria-label="Navigation principale">
+<button type="button" class="mobile-nav-button" id="mobileNavHome"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 27L29 12C31 10.5 33 10.5 35 12L52 27C53.5 28.3 54 29.5 54 31V50C54 52.5 52.5 54 50 54H14C11.5 54 10 52.5 10 50V31C10 29.5 10.5 28.3 12 27Z"/><path d="M26 54V40C26 38.5 27 37.5 28.5 37.5H35.5C37 37.5 38 38.5 38 40V54"/></svg><span>Accueil</span></button>
+<button type="button" class="mobile-nav-button" id="mobileNavPlay"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 19H44C52 19 57 27 57 36C57 42 54 46 50 46C46 46 44 43 42 40H22C20 43 18 46 14 46C10 46 7 42 7 36C7 27 12 19 20 19Z"/><path d="M20 26V36M15 31H25"/><circle cx="42" cy="28" r="2"/><circle cx="49" cy="34" r="2"/></svg><span>Jouer</span></button>
+<button type="button" class="mobile-nav-button" id="mobileNavRanking"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10H44V26C44 34 38 40 32 40C26 40 20 34 20 26Z"/><path d="M20 16H14C14 25 18 29 21.5 30M44 16H50C50 25 46 29 42.5 30"/><path d="M32 40V54M23 54H41"/></svg><span>Classement</span></button>
+<div id="mobileNavContribution"></div>
+<button type="button" class="mobile-nav-button" id="mobileNavShare"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="18" height="18" rx="3"/><rect x="37" y="9" width="18" height="18" rx="3"/><rect x="9" y="37" width="18" height="18" rx="3"/><rect x="15" y="15" width="6" height="6" rx="1"/><rect x="43" y="15" width="6" height="6" rx="1"/><rect x="15" y="43" width="6" height="6" rx="1"/><path d="M38 39H44M52 39H55M38 47V55M46 47H55M46 55H55"/></svg><span>Partager</span></button>
+</nav>
+<dialog id="mobileRankingDialog" aria-labelledby="mobileRankingTitle">
+<h2 id="mobileRankingTitle">Classement</h2>
+<p>Aucun classement n’est disponible pour le moment.</p>
+<button type="button" id="mobileRankingClose">Fermer</button>
+</dialog>
+<script src="./mobile-navigation.js"></script>
+<script src="./plan-calibration.js"></script>
 </body>
 </html>

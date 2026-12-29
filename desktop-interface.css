@@ -1,0 +1,165 @@
+/* Les commandes supplémentaires restent absentes de la présentation GSM. */
+#desktopHomeButton, #desktopRankingButton, #desktopShareButton { display: none; }
+
+@media (min-width: 960px) and (any-pointer: fine) {
+    #map-container { top: 86px; }
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        height: 86px;
+        z-index: 1999;
+        background: #fff;
+        border-bottom: 1px solid #d8d8d8;
+        pointer-events: none;
+    }
+    #plantSearch {
+        top: 10px;
+        left: 18px;
+        width: clamp(280px, 28vw, 420px);
+        padding: 0;
+        transform: none;
+    }
+    body.sort-page-active #plantSearch { transform: translateX(-100vw); }
+    #searchTopRow { height: 42px; margin: 0; padding: 0; gap: 5px; }
+    #searchInputFrame { height: 40px; }
+    #searchInput {
+        height: 40px;
+        min-height: 40px;
+        padding: 4px 44px 4px 14px;
+        text-align: left;
+        background: #f5f5f5;
+    }
+    #searchInput:focus { border-color: #777; }
+    #searchSortButton { top: 0; height: 40px; border-radius: 999px; }
+    #adminAccessControls { flex: 0 0 40px; }
+    #plantMapCounters { height: 25px; min-height: 25px; }
+    #searchResults {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: auto;
+        padding: 4px 0;
+        border: 1px solid #d8d8d8;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 4px 14px #0002;
+        z-index: 2001;
+    }
+    #toolbar {
+        position: fixed;
+        top: 14px;
+        right: 18px;
+        bottom: auto;
+        left: auto;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: clamp(2px, .4vw, 8px);
+    }
+    #toolbar .desktop-nav-button, #addTerrainButton, #gameModeButton {
+        display: flex;
+        position: static;
+        width: auto;
+        min-height: 40px;
+        height: 40px;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 0 clamp(6px, .7vw, 12px);
+        margin: 0;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: transparent;
+        color: #555;
+        font: 600 14px/1.2 Arial, sans-serif;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+    .desktop-nav-button svg, #addTerrainButton .mobile-nav-content svg {
+        display: block;
+        width: 24px;
+        height: 24px;
+        flex: 0 0 24px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .desktop-nav-button:hover, #addTerrainButton:hover, #gameModeButton:hover,
+    #addTerrainButton[aria-expanded="true"] { background: #f0f0f0; border-color: #ddd; }
+    .desktop-nav-button:focus-visible, #addTerrainButton:focus-visible, #gameModeButton:focus-visible {
+        outline: 2px solid #777;
+        outline-offset: 2px;
+    }
+    #desktopHomeButton { order: 0; }
+    #gameHeaderControls { display: block; position: static; order: 1; }
+    #desktopRankingButton { order: 2; }
+    #proposalMenuContainer { order: 3; }
+    #desktopShareButton { order: 4; }
+    #addTerrainButton .menu-pencil-icon, #addTerrainButton .menu-settings-icon { display: none; }
+    #addTerrainButton .mobile-nav-content { display: flex; align-items: center; gap: 5px; }
+    #gameModeButton { font-size: 0; }
+    #gameModeButton::before {
+        content: "";
+        width: 24px;
+        height: 24px;
+        background: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 19H44C52 19 57 27 57 36C57 42 54 46 50 46C46 46 44 43 42 40H22C20 43 18 46 14 46C10 46 7 42 7 36C7 27 12 19 20 19Z M20 26V36M15 31H25'/%3E%3Ccircle cx='42' cy='28' r='2'/%3E%3Ccircle cx='50' cy='34' r='2'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    #gameModeButton::after { content: "Jouer"; font: 600 14px/1.2 Arial, sans-serif; }
+    #qrShareButton { display: none; }
+    #proposalMenu, #proposalMenu.has-plan-calibration {
+        top: calc(100% + 6px);
+        bottom: auto;
+        left: auto;
+        right: 0;
+        width: 190px;
+        min-height: 0;
+        padding: 4px;
+        border: 1px solid #d8d8d8;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 4px 14px #0002;
+    }
+    #proposalMenu button {
+        display: block;
+        left: 0;
+        width: 100%;
+        box-sizing: border-box;
+        height: auto;
+        min-height: 36px;
+        margin: 0;
+        padding: 8px;
+        justify-content: flex-start;
+        border-radius: 6px;
+        font-size: 0;
+        text-align: left;
+        color: #333;
+        background: #fff;
+    }
+    #proposalMenu #addPlantMenuAction, #proposalMenu #deletePlantMenuAction,
+    #proposalMenu #proposePlantNameModificationButton { color: #333; }
+    #proposalMenu button:hover { background: #f2f2f2; }
+    #proposalMenu .mobile-proposal-label {
+        display: block;
+        font: 14px/1.2 Arial, sans-serif;
+        color: inherit;
+    }
+    #proposalMenu button > svg, #proposalMenu .desktop-proposal-pencil { display: none; }
+    #deletePlantConfirmation > div {
+        box-sizing: border-box;
+        width: min(440px, calc(100vw - 48px));
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        overflow: visible;
+        padding: 20px 24px;
+        gap: 4px;
+        overflow-wrap: anywhere;
+    }
+    body.nomenclature-game-active #toolbar .desktop-nav-button { display: none; }
+}

@@ -1,0 +1,165 @@
+/* Calibration du plan */
+#proposalMenu.has-plan-calibration {
+    width: 210px;
+    left: auto;
+    right: 0;
+    transform: none;
+}
+#proposalMenu.has-plan-calibration #planCalibrationMenu:not([hidden]) {
+    display: flex;
+    position: relative;
+    left: 0;
+    width: 100%;
+    min-height: 44px;
+    height: auto;
+    padding: 6px 8px;
+    justify-content: flex-start;
+    font: 14px/1.2 Arial, sans-serif;
+    color: #333;
+    text-align: left;
+}
+#planCalibrationMenu[hidden], #planCalibrationMeasure[hidden], #planCalibrationPicker[hidden] { display: none !important; }
+#planCalibrationDialog {
+    width: min(460px, calc(100vw - 24px));
+    max-height: 85vh;
+    overflow: auto;
+    padding: 16px;
+    border: 1px solid #aaa;
+    border-radius: 10px;
+    background: white;
+    color: #333;
+    font: 14px/1.4 Arial, sans-serif;
+}
+#planCalibrationDialog::backdrop { background: rgba(0,0,0,.4); }
+#planCalibrationDialog h2 { margin: 0 0 8px; font-size: 19px; }
+#planCalibrationDialog button, #planCalibrationPicker button {
+    min-height: 40px;
+    padding: 6px 10px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    background: #f5f5f5;
+    color: #333;
+    font: 14px/1.2 Arial, sans-serif;
+    touch-action: manipulation;
+}
+#planCalibrationList { padding-left: 22px; }
+#planCalibrationList li { margin: 6px 0; }
+#planCalibrationList li button { margin-left: 6px; min-height: 32px; }
+#planCalibrationMeasure { margin: 10px 0; }
+#planCalibrationMeters { width: 100px; padding: 6px; font-size: 16px; }
+.plan-calibration-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+#planCalibrationPicker {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--mobile-nav-space, 0px) + 12px);
+    transform: translateX(-50%);
+    z-index: 7500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    padding: 8px;
+    border: 1px solid #aaa;
+    border-radius: 8px;
+    background: white;
+    color: #333;
+    font: 14px/1.3 Arial, sans-serif;
+}
+#planCalibrationOverlay { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; z-index: 3; }
+
+@media (max-width: 600px), (pointer: coarse) {
+    #mobileNavigation #proposalMenu.has-plan-calibration {
+        width: 210px;
+        left: auto;
+        right: 0;
+        transform: none;
+    }
+}
+#planCalibrationDialog {
+    position: fixed;
+    inset: auto;
+    left: 12px;
+    bottom: calc(var(--mobile-nav-space, 0px) + 12px);
+    margin: 0;
+    width: min(380px, calc(100vw - 24px));
+    max-height: 48vh;
+    max-height: min(48dvh, 480px);
+    z-index: 7500;
+}
+#planCalibrationPicker {
+    flex-wrap: wrap;
+    justify-content: center;
+}
+#planCalibrationPicker span { flex: 1 1 180px; }
+#planCalibrationOverlay .plan-calibration-handle {
+    pointer-events: all;
+    touch-action: none;
+    cursor: grab;
+}
+#planCalibrationOverlay .plan-calibration-handle:active { cursor: grabbing; }
+#planCalibrationRemoteHint { font-size: 13px; margin: 8px 0 2px; }
+#planCalibrationCheckRevision[hidden] { display: none !important; }
+#planCalibrationRemoteFeedback { margin: 4px 0; font-weight: 600; }
+#planCalibrationRemoteFeedback[data-state="error"] { color: #a32121; }
+#planCalibrationRemoteFeedback[data-state="success"] { color: #176532; }
+#planCalibrationRemoteFeedback[data-state="pending"],
+#planCalibrationRemoteFeedback[data-state="checking"] { color: #245a91; }
+#planCalibrationCloseTop { display: none; }
+#planCalibrationDialog.plan-calibration-review #planCalibrationCloseTop {
+    display: block;
+    float: right;
+    min-height: 32px;
+    padding: 2px 9px;
+    margin-left: 8px;
+}
+#planCalibrationDialog.plan-calibration-review #planCalibrationIntro,
+#planCalibrationDialog.plan-calibration-review #planCalibrationSavedDetails,
+#planCalibrationDialog.plan-calibration-review #planCalibrationSummary,
+#planCalibrationDialog.plan-calibration-review #planCalibrationStatus,
+#planCalibrationDialog.plan-calibration-review #planCalibrationAdd,
+#planCalibrationDialog.plan-calibration-review #planCalibrationMeasure,
+#planCalibrationDialog.plan-calibration-review .plan-calibration-actions > :not(#planCalibrationNewDraft),
+#planCalibrationDialog.plan-calibration-review #planCalibrationRemoteHint,
+#planCalibrationDialog.plan-calibration-review #planCalibrationCheckRevision,
+#planCalibrationDialog.plan-calibration-review #planCalibrationRetry,
+#planCalibrationRemoteHint:empty,
+#planCalibrationRemoteFeedback:empty { display: none !important; }
+#planCalibrationDialog.plan-calibration-review #planCalibrationList { margin: 6px 0; }
+#planCalibrationDialog.plan-calibration-edit #planCalibrationCloseTop {
+    display: block;
+    float: right;
+    min-height: 32px;
+    padding: 2px 9px;
+    margin-left: 8px;
+}
+#planCalibrationDialog.plan-calibration-edit #planCalibrationIntro,
+#planCalibrationDialog.plan-calibration-edit #planCalibrationSaved,
+#planCalibrationDialog.plan-calibration-edit #planCalibrationSavedDetails,
+#planCalibrationDialog.plan-calibration-edit #planCalibrationAdd,
+#planCalibrationDialog.plan-calibration-edit .plan-calibration-actions > :not(#planCalibrationRemoteSave),
+#planCalibrationDialog.plan-calibration-edit #planCalibrationStatus:empty,
+#planCalibrationDialog.plan-calibration-edit #planCalibrationRemoteHint:empty {
+    display: none !important;
+}
+#planCalibrationDialog.plan-calibration-edit #planCalibrationList {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0;
+}
+#planCalibrationDialog.plan-calibration-edit #planCalibrationList li {
+    padding: 6px 0;
+    border-bottom: 1px solid #ddd;
+}
+#planCalibrationDialog.plan-calibration-edit #planCalibrationRemoteSave {
+    background: #245a91;
+    color: #fff;
+    border-color: #245a91;
+    font-weight: 600;
+    width: 100%;
+}
+#planCalibrationDialog.plan-calibration-edit #planCalibrationRemoteSave:disabled {
+    background: #eee;
+    border-color: #ccc;
+    color: #666;
+}
